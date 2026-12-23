@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { getCourseIconUrl } from '../../utils/course-icons';
 import { Api } from '../../services/api';
 import { Auth } from '../../services/auth';
@@ -14,7 +14,7 @@ import { Sidebar } from '../../shared/sidebar/sidebar';
  */
 @Component({
   selector: 'app-courses',
-  imports: [CommonModule, RouterLink, Sidebar],
+  imports: [CommonModule, Sidebar],
   templateUrl: './courses.html',
   styleUrl: './courses.css'
 })
@@ -48,6 +48,7 @@ export class Courses implements OnInit {
             iconUrl: getCourseIconUrl(c.title) || getCourseIconUrl(c.icon || ''),
           }));
           this.auth.setCache('courses', this.courses);
+          this.cdr.detectChanges();
         }
       },
       error: () => {}
@@ -74,7 +75,7 @@ export class Courses implements OnInit {
             this.cdr.detectChanges();
           }
         },
-        error: () => { this.enrolledLoaded = true; }
+        error: () => { this.enrolledLoaded = true; this.cdr.detectChanges(); }
       });
     } else {
       this.enrolledLoaded = true;
@@ -109,6 +110,7 @@ export class Courses implements OnInit {
       },
       error: () => {
         this.starting = null;
+        this.cdr.detectChanges();
       }
     });
   }

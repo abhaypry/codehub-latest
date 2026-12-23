@@ -1,11 +1,11 @@
 <div class="quiz-wrap">
 
   <!-- Loading -->
-  @if (loading) {
+  @if (loading()) {
     <div class="quiz-loading">Loading quiz...</div>
 
   <!-- No hearts -->
-  } @else if (noHearts) {
+  } @else if (noHearts()) {
     <div class="no-hearts-screen">
       <div class="nh-icon">💔</div>
       <h2>You're out of hearts!</h2>
@@ -14,31 +14,32 @@
     </div>
 
   <!-- Error -->
-  } @else if (error) {
+  } @else if (error()) {
     <div class="quiz-empty">
-      <p>{{ error }}</p>
-      <a routerLink="/courses" class="btn-duo btn-duo-primary">Back to Courses</a>
+      <p>{{ error() }}</p>
+      <button class="btn-duo btn-duo-primary" (click)="retry()">Try again</button>
+      <a routerLink="/courses" class="btn-duo btn-duo-outline">Back to Courses</a>
     </div>
 
   <!-- No questions -->
-  } @else if (questions.length === 0) {
+  } @else if (questions().length === 0) {
     <div class="quiz-empty">
       <p>No questions for this lesson yet.</p>
       <a routerLink="/courses" class="btn-duo btn-duo-primary">Back to Courses</a>
     </div>
 
   <!-- Result screen -->
-  } @else if (finished) {
+  } @else if (finished()) {
     <div class="result-screen">
       <div class="result-emoji">
-        @if (quizResult.correct === quizResult.total) { 🏆 }
-        @else if (quizResult.passed) { 🎉 }
+        @if (quizResult().correct === quizResult().total) { 🏆 }
+        @else if (quizResult().passed) { 🎉 }
         @else { 💪 }
       </div>
-      <h2>{{ quizResult.passed ? 'Lesson Complete!' : 'Keep Practising!' }}</h2>
-      <div class="result-score">{{ quizResult.correct }} / {{ quizResult.total }} correct</div>
-      @if (quizResult.passed) {
-        <div class="result-xp">+{{ quizResult.xpEarned }} XP ⚡</div>
+      <h2>{{ quizResult().passed ? 'Lesson Complete!' : 'Keep Practising!' }}</h2>
+      <div class="result-score">{{ quizResult().correct }} / {{ quizResult().total }} correct</div>
+      @if (quizResult().passed) {
+        <div class="result-xp">+{{ quizResult().xpEarned }} XP ⚡</div>
       } @else {
         <div class="result-fail">Score too low — try again!</div>
       }
@@ -49,7 +50,7 @@
     </div>
 
   <!-- Submitting -->
-  } @else if (submitting) {
+  } @else if (submitting()) {
     <div class="quiz-loading">Submitting answers...</div>
 
   <!-- Active quiz -->
@@ -69,7 +70,7 @@
 
     <!-- Question -->
     <div class="question-area">
-      <p class="q-label">Question {{ current + 1 }} of {{ questions.length }}</p>
+      <p class="q-label">Question {{ current + 1 }} of {{ questions().length }}</p>
       <h3 class="q-text">{{ question?.question }}</h3>
 
       <!-- Options -->

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 
 // Key used to store logged-in user data in browser's localStorage
 const STORAGE_KEY = 'codehub_user';
+const TOKEN_KEY = 'codehub_token';
 
 /**
  * Auth Service
@@ -33,6 +34,25 @@ export class Auth {
   }
 
   /**
+   * Start a session after login/register.
+   * The token proves who the user is; it is missing until the backend issues one.
+   */
+  startSession(user: any, token?: string): void {
+    this.setUser(user);
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  clearSession(): void {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  }
+
+  /**
    * Check if user is currently logged in
    * Returns: true if user data exists in localStorage, false otherwise
    */
@@ -44,7 +64,7 @@ export class Auth {
    * Log out user: delete from localStorage and redirect to home page
    */
   logout(): void {
-    localStorage.removeItem(STORAGE_KEY);
+    this.clearSession();
     this.router.navigate(['/']);
   }
 

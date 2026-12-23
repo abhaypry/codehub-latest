@@ -95,7 +95,7 @@ export class Dashboard implements OnInit {
 
     // Fetch real rank from profile
     this.api.getProfile(this.user?.id || 0).subscribe({
-      next: (res: any) => { if (res.success) this.userRank = res.user?.rank || 0; },
+      next: (res: any) => { if (res.success) { this.userRank = res.user?.rank || 0; this.cdr.detectChanges(); } },
       error: () => {}
     });
 
@@ -197,8 +197,9 @@ export class Dashboard implements OnInit {
           this.auth.setCache('lessons_' + courseId + '_' + this.user?.id, lessons);
         }
         this.lessonsLoading = false;
+        this.cdr.detectChanges();
       },
-      error: () => { this.lessonsLoading = false; }
+      error: () => { this.lessonsLoading = false; this.cdr.detectChanges(); }
     });
   }
 

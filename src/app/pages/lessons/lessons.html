@@ -11,7 +11,17 @@
   </div>
 
   <div class="lessons-list">
-    @for (lesson of lessons; track lesson.id; let i = $index) {
+    @if (loading()) {
+      <p class="lessons-status">Loading lessons...</p>
+    } @else if (error()) {
+      <div class="lessons-status">
+        <p>{{ error() }}</p>
+        <button class="btn-duo btn-duo-primary" (click)="loadLessons()">Try again</button>
+      </div>
+    } @else if (lessons().length === 0) {
+      <p class="lessons-status">No lessons in this course yet.</p>
+    }
+    @for (lesson of lessons(); track lesson.id; let i = $index) {
       <div class="lesson-card" [class.lesson-done]="lesson.done">
         <div class="lesson-num" [class.num-done]="lesson.done">
           @if (lesson.done) { ✓ } @else { {{ i + 1 }} }

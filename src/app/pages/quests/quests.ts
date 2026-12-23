@@ -143,8 +143,9 @@ export class Quests implements OnInit, OnDestroy {
         } else {
           this.setQuestClaimed(quest.id, false);
         }
+        this.cdr.detectChanges();
       },
-      error: () => { this.setQuestClaimed(quest.id, false); }
+      error: () => { this.setQuestClaimed(quest.id, false); this.cdr.detectChanges(); }
     });
   }
 

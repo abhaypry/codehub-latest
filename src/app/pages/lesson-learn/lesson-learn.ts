@@ -137,7 +137,7 @@ export class LessonLearn implements OnInit {
 
     if (!this.isCorrect) {
       this.shakingIdx = i;
-      setTimeout(() => { this.shakingIdx = null; }, 500);
+      setTimeout(() => { this.shakingIdx = null; this.cdr.detectChanges(); }, 500);
       this.loseHeart();
     }
   }
@@ -228,6 +228,7 @@ export class LessonLearn implements OnInit {
             this.auth.setUser(user);
           }
           this.xpEarned = res.xp_earned ?? this.xpEarned;
+          this.cdr.detectChanges();
         }
       },
       error: () => {}

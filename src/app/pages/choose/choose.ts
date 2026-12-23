@@ -158,11 +158,13 @@ export class Choose implements OnInit {
         } else {
           this.enrollmentError = res.message || 'Enrollment failed';
           this.step = 7;
+          this.cdr.detectChanges();
         }
       },
       error: () => {
-        this.enrollmentError = 'Server error. Is XAMPP running?';
+        this.enrollmentError = 'Cannot reach the server. Please try again.';
         this.step = 7;
+        this.cdr.detectChanges();
       }
     });
   }
