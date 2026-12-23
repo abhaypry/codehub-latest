@@ -9,6 +9,7 @@ import { getCourseIconUrl } from '../../utils/course-icons';
 
 // Image paths for avatar and banner options
 const AVATAR_BASE = '/assets/';
+const SITE_URL = 'https://codehub-latest.vercel.app'; // Shared in invitations
 const BOY_AVATARS  = ['avatars/boy/boy1.png',  'avatars/boy/boy2.png',  'avatars/boy/boy3.png'];
 const GIRL_AVATARS = ['avatars/girl/girl1.png', 'avatars/girl/girl2.png',
                       'avatars/girl/girl3.png', 'avatars/girl/girl4.png'];
@@ -102,7 +103,7 @@ export class Profile implements OnInit {
       { icon: 'assets/icons/leaderboard icon.svg', label: 'Champion',         desc: 'Reach #1 on leaderboard',        unlocked: rank === 1  },
       { icon: 'assets/icons/diamond icon.svg',     label: 'Sapphire',         desc: 'Reach Sapphire league',          unlocked: streak >= 7  },
       { icon: 'assets/icons/diamond icon.svg',     label: 'Diamond',          desc: 'Earn 1000 XP and 30-day streak', unlocked: xp >= 1000 && streak >= 30 },
-      { icon: 'assets/icons/quests icon.svg',      label: 'Perfect Score',    desc: 'Complete a quiz with 100%',      unlocked: false       },
+      { icon: 'assets/icons/quests icon.svg',      label: 'Perfect Score',    desc: 'Complete a quiz with 100%',      unlocked: !!this.profile?.perfect_quiz },
     ];
   }
 
@@ -268,6 +269,8 @@ export class Profile implements OnInit {
           if (stored) {
             this.auth.setUser({
               ...stored,
+              hearts:   u.hearts   ?? stored.hearts,
+              pro_until: u.pro_until,
               xp:       u.xp       ?? stored.xp,
               streak:   u.streak   ?? stored.streak,
               avatar:   u.avatar   ?? stored.avatar,
@@ -525,28 +528,28 @@ export class Profile implements OnInit {
   readonly inviteWhatsAppMsg =
 `Hey! Join me on CodeHub — a free platform to learn coding through bite-sized lessons, quizzes, streaks, and a leaderboard. It's like Duolingo but for programming!
 
-Courses: Python, JavaScript, Web Development, and more.
+Courses: C, C++, Java and C#.
 
-Sign up free: www.codehub.com
+Sign up free: ${SITE_URL}
 
 See you on the leaderboard!`;
 
-  readonly inviteEmailMsg =
-`Hi,
+  // A getter, because the profile loads after the page is created
+  get inviteEmailMsg() { return `Hi,
 
 I'd like to invite you to join CodeHub — a free platform to learn programming through short lessons, quizzes, and daily streaks. Think of it as Duolingo for coding.
 
 What you get:
-- Courses in Python, JavaScript, Web Development, and more
+- Courses in C, C++, Java and C#
 - XP rewards, streak tracking, and a global leaderboard
 - Bite-sized lessons you can finish in 5–10 minutes
 
-Sign up for free at: www.codehub.com
+Sign up for free at: ${SITE_URL}
 
 Hope to see you on the leaderboard!
 
 Best regards,
-${this.profile?.name || 'A CodeHub learner'}`;
+${this.profile?.name || 'A CodeHub learner'}`; }
 
   shareWhatsApp() {
     window.open('https://wa.me/?text=' + encodeURIComponent(this.inviteWhatsAppMsg), '_blank');

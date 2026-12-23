@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, isDevMode } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-// Base URL of the PHP API (hosted on Railway)
-export const API_BASE = 'https://codehub-api-production.up.railway.app';
+// Address of the PHP API: XAMPP while developing (ng serve), the hosted one in the production build
+export const API_BASE = isDevMode()
+  ? 'http://localhost/codehub-api'
+  : 'https://codehub-api-production.up.railway.app';
 
 /**
  * API Service
@@ -152,7 +154,7 @@ export class Api {
    * Used by: quiz.component (after validateQuiz succeeds)
    */
   saveProgress(userId: number, lessonId: number): Observable<any> {
-    return this.http.post(`${this.base}/save_progress.php`, { user_id: userId, lesson_id: lessonId, score: 100 });
+    return this.http.post(`${this.base}/save_progress.php`, { user_id: userId, lesson_id: lessonId });
   }
 
   // ====== PROFILE CUSTOMIZATION (User Settings) ======
@@ -251,9 +253,9 @@ export class Api {
   // ====== SPECIAL/TRIAL MODE ======
 
   /**
-   * Start trial/demo mode for new user
-   * User gets limited hearts (3) + access to 1-2 sample lessons
-   * Helps user try app before committing to full account
+   * Start the free 7-day Pro trial (unlimited hearts), once per account
+   * Returns: pro_until (end time) and the refilled hearts
+   * Used by: dashboard.component
    */
   startTrial(userId: number): Observable<any> {
     return this.http.post(`${this.base}/start_trial.php`, { user_id: userId });

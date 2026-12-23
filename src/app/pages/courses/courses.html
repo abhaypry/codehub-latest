@@ -21,15 +21,14 @@
           <h3>{{ course.title }}</h3>
           <p>{{ course.description }}</p>
           <div class="course-meta">
-            <span><img src="assets/icons/learn icon.svg" class="inline-icon" alt=""> {{ course.lessons }} lessons</span>
-            <span><img src="https://cdn-icons-png.flaticon.com/512/5189/5189306.png" class="inline-icon" alt=""> {{ course.students | number }} students</span>
+            <span><img src="assets/icons/learn icon.svg" class="inline-icon" alt=""> {{ course.lessons || 0 }} lessons</span>
+            <span><img src="https://cdn-icons-png.flaticon.com/512/5189/5189306.png" class="inline-icon" alt=""> {{ course.students || 0 | number }} {{ course.students == 1 ? 'student' : 'students' }}</span>
           </div>
           @if (!enrolledLoaded) {
             <button class="btn-duo btn-duo-grey course-btn" disabled>&nbsp;</button>
           } @else if (isEnrolled(course.id)) {
-            <button class="btn-duo btn-duo-grey course-btn" disabled>
-              Enrolled ✓
-            </button>
+            <button class="btn-duo btn-duo-primary course-btn" (click)="continueCourse(course)">Continue →</button>
+            <a [routerLink]="['/courses', course.id, 'lessons']" class="btn-duo btn-duo-outline course-btn">Quizzes</a>
           } @else {
             <button class="btn-duo btn-duo-primary course-btn"
                     [disabled]="starting === course.id"

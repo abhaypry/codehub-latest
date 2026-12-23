@@ -45,6 +45,7 @@ export class Dashboard implements OnInit {
   showProPopup = false; // Show "upgrade to pro" modal
   trialLoading = false; // Loading trial activation
   trialSuccess = false; // Trial activated
+  trialError = ''; // Trial could not be started
   trialEndsAt = ''; // When trial expires (date string)
 
   // Alternating positions for lesson nodes in winding path (Duolingo style)
@@ -59,7 +60,7 @@ export class Dashboard implements OnInit {
    */
   ngOnInit() {
     this.user = this.auth.getUser();
-    this.restoreTrial();
+    this.showTrial();
 
     // Restore saved theme immediately (no flicker on page change)
     const savedColor = localStorage.getItem('codehub_theme_color');
@@ -93,9 +94,16 @@ export class Dashboard implements OnInit {
       }
     }
 
-    // Fetch real rank from profile
+    // Fetch fresh stats: rank, streak, XP, hearts and Pro trial
     this.api.getProfile(this.user?.id || 0).subscribe({
-      next: (res: any) => { if (res.success) { this.userRank = res.user?.rank || 0; this.cdr.detectChanges(); } },
+      next: (res: any) => {
+        if (!res.success) return;
+        this.userRank = res.user.rank || 0;
+        this.user = { ...this.user, ...res.user };
+        this.auth.setUser(this.user);
+        this.showTrial();
+        this.cdr.detectChanges();
+      },
       error: () => {}
     });
 
@@ -285,40 +293,43 @@ export class Dashboard implements OnInit {
   get leaderboardProgress()  { return Math.min((this.lessonsCompleted / 10) * 100, 100); }
   get leaderboardNeeded()    { return Math.max(10 - this.lessonsCompleted, 0); }
 
-  // Daily XP goal (complete lessons to reach 20 XP per day)
+  // Daily XP goal (the server counts today's XP)
   readonly dailyXpGoal  = 20;
-  get dailyXp()         { return Math.min((this.user?.xp || 0) % this.dailyXpGoal, this.dailyXpGoal); }
+  get dailyXp()         { return Math.min(Number(this.user?.xp_today) || 0, this.dailyXpGoal); }
   get dailyXpProgress() { return (this.dailyXp / this.dailyXpGoal) * 100; }
 
   // Array of booleans: [true, true, false, false, false] for 2 hearts filled out of 5
   get heartsArray() { return Array(5).fill(0).map((_, i) => i < (this.user?.hearts || 0)); }
 
-  private restoreTrial() {
-    const saved = localStorage.getItem('codehub_pro_trial');
-    if (!saved) return;
-    try {
-      const { endsAt } = JSON.parse(saved);
-      if (endsAt && new Date(endsAt) > new Date()) {
-        this.trialSuccess = true;
-        this.trialEndsAt = new Date(endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      } else {
-        localStorage.removeItem('codehub_pro_trial');
-      }
-    } catch { localStorage.removeItem('codehub_pro_trial'); }
+  // Show the Pro card as active while the trial lasts
+  private showTrial() {
+    this.trialSuccess = this.auth.isPro();
+    if (this.trialSuccess) {
+      this.trialEndsAt = new Date(this.user.pro_until).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
   }
 
   activateTrial() {
     if (this.trialLoading || this.trialSuccess) return;
     this.trialLoading = true;
-    this.cdr.detectChanges();
-    setTimeout(() => {
-      const endsAt = new Date();
-      endsAt.setDate(endsAt.getDate() + 7);
-      this.trialLoading = false;
-      this.trialSuccess = true;
-      this.trialEndsAt = endsAt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      localStorage.setItem('codehub_pro_trial', JSON.stringify({ endsAt: endsAt.toISOString() }));
-      this.cdr.detectChanges();
-    }, 900);
+    this.trialError = '';
+    this.api.startTrial(this.user?.id || 0).subscribe({
+      next: (res: any) => {
+        this.trialLoading = false;
+        if (res.success) {
+          this.user = { ...this.user, pro_until: res.pro_until, hearts: res.hearts };
+          this.auth.setUser(this.user);
+          this.showTrial();
+        } else {
+          this.trialError = res.message || 'Could not start the trial.';
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.trialLoading = false;
+        this.trialError = 'Cannot reach the server. Please try again.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 }

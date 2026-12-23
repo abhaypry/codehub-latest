@@ -149,7 +149,7 @@ user_progress  (id, user_id, lesson_id, completed, score, completed_at)
 ## Key Rules for Claude
 
 1. **Frontend only changes** — when user says "build frontend", do NOT touch PHP files.
-2. **Dummy data** — all pages currently have hardcoded dummy data in `.ts` files for UI preview. When connecting to real backend, swap dummy data with API calls from `api.ts`.
+2. **Real data** — pages load their data through `api.ts`. Do not add hardcoded dummy data.
 3. **Angular standalone** — all components use `imports: [...]` directly (no NgModule). Always add required imports like `CommonModule`, `RouterLink`, `FormsModule` etc. in the component's `imports` array.
 4. **Control flow** — use Angular 17+ syntax: `@if`, `@for`, `@else` — NOT `*ngIf`, `*ngFor`.
 5. **Curly braces in templates** — literal `{` and `}` in HTML must be written as `{{ '{' }}` and `{{ '}' }}` to avoid Angular ICU parse errors.
@@ -172,9 +172,10 @@ user_progress  (id, user_id, lesson_id, completed, score, completed_at)
 - ✅ Navbar with streak/XP/hearts
 - ✅ PHP REST API (all endpoints)
 - ✅ MySQL database with sample data
-- ⏳ Real API connection (currently using dummy data in components)
-- ⏳ Hearts synced with backend
-- ⏳ User progress tracked from DB
+- ✅ Real API connection (login tokens, no dummy data)
+- ✅ Hearts, streaks, daily XP, quests and Pro trial decided by the backend
+- ✅ User progress tracked from DB
+- ⏳ Hosted API: the Railway deployment is offline, so the live site cannot log in until the API is deployed again and `API_BASE` is updated
 
 ---
 

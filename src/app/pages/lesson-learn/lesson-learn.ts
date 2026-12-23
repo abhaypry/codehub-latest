@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -55,7 +55,7 @@ export interface Chapter {
   templateUrl: './lesson-learn.html',
   styleUrl:    './lesson-learn.css'
 })
-export class LessonLearn implements OnInit {
+export class LessonLearn implements OnInit, OnDestroy {
   // Lesson data
   lessonId = 0; // Which lesson user is in
   courseId = 0; // Which course this lesson belongs to
@@ -75,8 +75,9 @@ export class LessonLearn implements OnInit {
   // Quiz completion
   noHearts = false; // User has 0 hearts → lesson blocked
   finished = false; // Lesson completed → show results
-  xpEarned = 20; // XP awarded for completing lesson
-  countdown = 3; // Countdown before returning to dashboard
+  xpEarned = 0; // XP awarded for completing lesson
+  saving = false; // Saving the finished lesson
+  saveFailed = false; // Lesson could not be saved → offer a retry
 
   // UI effects
   shakingIdx: number | null = null; // Shake animation for wrong answer
@@ -85,6 +86,9 @@ export class LessonLearn implements OnInit {
   constructor(public auth: Auth, private api: Api,
               private route: ActivatedRoute, private router: Router,
               private cdr: ChangeDetectorRef) {}
+
+  private destroyed = false;
+  ngOnDestroy() { this.destroyed = true; }
 
   ngOnInit() {
     if (this.auth.getHearts() === 0) { this.tryRefill(); return; }
@@ -157,7 +161,7 @@ export class LessonLearn implements OnInit {
 
     if (!this.isCorrect) {
       this.shakingIdx = i;
-      setTimeout(() => { this.shakingIdx = null; this.cdr.detectChanges(); }, 500);
+      setTimeout(() => { this.shakingIdx = null; this.refresh(); }, 500);
       this.loseHeart();
     }
   }
@@ -196,6 +200,8 @@ export class LessonLearn implements OnInit {
   // ── Navigation ────────────────────────────────────────────────────
   next() {
     if (!this.canContinue) return;
+    // The last heart is gone: this step may be finished, but not the next one
+    if (!this.isLast && this.auth.getHearts() === 0) { this.noHearts = true; return; }
     if (this.isLast) {
       this.completeLesson();
     } else {
@@ -209,70 +215,55 @@ export class LessonLearn implements OnInit {
     }
   }
 
-  private completeLesson() {
-    this.finished = true;
+  completeLesson() {
     const userId = this.auth.getUser()?.id;
-
-    const goToLearn = () => {
-      if (userId) {
-        const cacheKey = 'lessons_' + this.courseId + '_' + userId;
-        const cached = this.auth.getCache(cacheKey);
-        if (cached?.length) {
-          // Optimistically update this course's lesson cache so dashboard shows instantly
-          const updated = cached.map((l: any) => {
-            if (l.id === this.lessonId) return { ...l, completed: 1, state: 'done' };
-            return l;
-          });
-          let activeDone = false;
-          const restate = updated.map((l: any) => {
-            if (l.completed === 1) return { ...l, state: 'done' };
-            if (!activeDone) { activeDone = true; return { ...l, state: 'active' }; }
-            return { ...l, state: 'locked' };
-          });
-          this.auth.setCache(cacheKey, restate);
-        }
-      }
-      this.router.navigate(['/learn']);
-    };
-
-    this.startCountdown(goToLearn);
-
-    if (!userId) return;
+    if (!userId || this.saving) return;
+    this.finished   = true;
+    this.saving     = true;
+    this.saveFailed = false;
 
     this.api.saveProgress(userId, this.lessonId).subscribe({
       next: (res: any) => {
+        this.saving = false;
         if (res.success) {
-          const user = this.auth.getUser();
-          if (user) {
-            user.xp = res.total_xp ?? user.xp;
-            this.auth.setUser(user);
-          }
-          this.xpEarned = res.xp_earned ?? this.xpEarned;
-          this.cdr.detectChanges();
+          this.xpEarned = res.xp_earned;
+          this.auth.updateXP(res.total_xp);
+          this.markLessonDone(userId);
+        } else {
+          this.saveFailed = true;
         }
+        this.refresh();
       },
-      error: () => {}
+      error: () => { this.saving = false; this.saveFailed = true; this.refresh(); }
     });
   }
 
-  private startCountdown(onDone: () => void) {
-    this.countdown = 3;
-    const tick = setInterval(() => {
-      this.countdown--;
-      this.cdr.detectChanges();
-      if (this.countdown <= 0) {
-        clearInterval(tick);
-        onDone();
-      }
-    }, 1000);
+  // Update this course's cached lessons so the dashboard shows the new state at once
+  private markLessonDone(userId: number) {
+    const cacheKey = 'lessons_' + this.courseId + '_' + userId;
+    const cached = this.auth.getCache(cacheKey);
+    if (!cached?.length) return;
+    let activeFound = false;
+    this.auth.setCache(cacheKey, cached.map((l: any) => {
+      if (Number(l.id) === this.lessonId || Number(l.completed) === 1) return { ...l, completed: 1, state: 'done' };
+      if (activeFound) return { ...l, state: 'locked' };
+      activeFound = true;
+      return { ...l, state: 'active' };
+    }));
+  }
+
+  // Update the view, unless the user already left the page
+  private refresh() {
+    if (!this.destroyed) this.cdr.detectChanges();
   }
 
   private loseHeart() {
-    this.auth.decrementHearts();
-    if (this.auth.getHearts() === 0) {
-      // allow finishing current step but block next
-    }
     const userId = this.auth.getUser()?.id;
-    if (userId) this.api.deductHearts(userId).subscribe({ error: () => {} });
+    if (!userId || this.auth.isPro()) return;
+    this.auth.decrementHearts();
+    this.api.deductHearts(userId).subscribe({
+      next: (res: any) => { if (res.success) { this.auth.setHearts(res.hearts); this.refresh(); } },
+      error: () => {}
+    });
   }
 }

@@ -9,7 +9,7 @@
         <div class="quests-header">
           <div>
             <h1 class="page-title">Daily Quests</h1>
-            <p class="page-sub">Resets at midnight · Earn bonus XP</p>
+            <p class="page-sub">Resets every day · Earn bonus XP</p>
           </div>
           <div class="reset-timer">⏰ Resets in {{ timerDisplay }}</div>
         </div>
@@ -53,7 +53,7 @@
         <div class="side-card earned-card">
           <div class="earned-icon"><img src="assets/icons/energy icon.svg" alt="xp" style="width:48px;height:48px;object-fit:contain;"></div>
           <div class="earned-val">{{ totalEarned }}</div>
-          <div class="earned-lbl">XP earned today</div>
+          <div class="earned-lbl">Quest XP earned today</div>
         </div>
 
         <!-- Weekly challenge -->
@@ -72,6 +72,11 @@
             <span class="weekly-count">{{ weeklyQuest.progress }}/{{ weeklyQuest.goal }} days</span>
           </div>
           <div class="weekly-reward">🎁 Reward: +{{ weeklyQuest.xp }} XP</div>
+          @if (status(weeklyQuest) === 'claim') {
+            <button class="btn-claim weekly-claim" (click)="claim(weeklyQuest)">CLAIM</button>
+          } @else if (status(weeklyQuest) === 'done') {
+            <div class="btn-done weekly-claim">✓ DONE</div>
+          }
         </div>
         }
 

@@ -15,12 +15,26 @@
       <div class="result-emoji">🏆</div>
       <h2>Chapter Complete!</h2>
       <p class="result-chapter">{{ chapter?.title }}</p>
-      <div class="result-xp">+{{ xpEarned }} XP ⚡</div>
-      <p class="result-sub">Returning to your learning path…</p>
-      <div class="result-countdown">{{ countdown }}</div>
-      <div class="result-btns">
-        <a routerLink="/learn" class="btn-duo btn-duo-primary">Go Now →</a>
-      </div>
+      @if (saving) {
+        <p class="result-sub">Saving your progress…</p>
+      } @else if (saveFailed) {
+        <p class="result-sub">Could not save your progress. Check your connection and try again.</p>
+        <div class="result-btns">
+          <button class="btn-duo btn-duo-primary" (click)="completeLesson()">Try again</button>
+          <a routerLink="/learn" class="btn-duo btn-duo-outline">Leave</a>
+        </div>
+      } @else {
+        @if (xpEarned > 0) {
+          <div class="result-xp">+{{ xpEarned }} XP ⚡</div>
+          <p class="result-sub">Now test what you learned!</p>
+        } @else {
+          <p class="result-sub">Good practice! XP is earned the first time only.</p>
+        }
+        <div class="result-btns">
+          <a [routerLink]="['/lessons', lessonId, 'quiz']" class="btn-duo btn-duo-primary">Take the quiz</a>
+          <a routerLink="/learn" class="btn-duo btn-duo-outline">Continue</a>
+        </div>
+      }
     </div>
 
   <!-- ── Active lesson ─────────────────────────────────── -->

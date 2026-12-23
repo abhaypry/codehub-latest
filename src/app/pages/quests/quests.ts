@@ -46,8 +46,7 @@ export class Quests implements OnInit, OnDestroy {
   constructor(private auth: Auth, private api: Api, private cdr: ChangeDetectorRef) {}
 
   get totalEarned(): number {
-    const all = [...this.dailyQuests, ...(this.weeklyQuest ? [this.weeklyQuest] : [])];
-    return all.filter(q => q.claimed).reduce((sum, q) => sum + q.xp, 0);
+    return this.dailyQuests.filter(q => q.claimed).reduce((sum, q) => sum + q.xp, 0);
   }
 
   private get todayKey(): string {
@@ -59,7 +58,7 @@ export class Quests implements OnInit, OnDestroy {
     const tick = () => {
       const now = new Date();
       const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
+      midnight.setUTCHours(24, 0, 0, 0); // the server's day starts at midnight UTC
       const diff = Math.floor((midnight.getTime() - now.getTime()) / 1000);
       const h = String(Math.floor(diff / 3600)).padStart(2, '0');
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
@@ -94,15 +93,12 @@ export class Quests implements OnInit, OnDestroy {
       next: (res: any) => {
         this.loading = false;
         if (res.success && res.daily?.length) {
-          const localClaimed = new Set(this.dailyQuests.filter(q => q.claimed).map(q => q.id));
           this.dailyQuests = res.daily.map((q: any) => ({
             ...q,
-            icon: this.resolveIcon(q.icon),
-            claimed: q.claimed || localClaimed.has(q.id)
+            icon: this.resolveIcon(q.icon)
           }));
           if (res.weekly) {
-            const wClaimed = this.weeklyQuest?.claimed ?? false;
-            this.weeklyQuest = { ...res.weekly, icon: this.resolveIcon(res.weekly.icon), claimed: res.weekly.claimed || wClaimed };
+            this.weeklyQuest = { ...res.weekly, icon: this.resolveIcon(res.weekly.icon) };
           } else {
             this.weeklyQuest = null;
           }
@@ -126,6 +122,7 @@ export class Quests implements OnInit, OnDestroy {
 
   private setQuestClaimed(id: number, claimed: boolean) {
     this.dailyQuests = this.dailyQuests.map(q => q.id === id ? { ...q, claimed } : q);
+    if (this.weeklyQuest?.id === id) this.weeklyQuest = { ...this.weeklyQuest, claimed };
     this.auth.setCache(this.todayKey, { daily: this.dailyQuests, weekly: this.weeklyQuest });
   }
 

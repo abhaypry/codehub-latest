@@ -107,6 +107,12 @@ export class Auth {
     if (user) this.setUser({ ...user, hearts });
   }
 
+  // Pro users have unlimited hearts while their trial lasts
+  isPro(): boolean {
+    const until = this.getUser()?.pro_until;
+    return !!until && new Date(until) > new Date();
+  }
+
   // ====== XP (Experience Points) ======
 
   /**
