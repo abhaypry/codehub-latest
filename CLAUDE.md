@@ -175,7 +175,7 @@ user_progress  (id, user_id, lesson_id, completed, score, completed_at)
 - ✅ Real API connection (login tokens, no dummy data)
 - ✅ Hearts, streaks, daily XP, quests and Pro trial decided by the backend
 - ✅ User progress tracked from DB
-- ⏳ Hosted API: the Railway deployment is offline, so the live site cannot log in until the API is deployed again and `API_BASE` is updated
+- ✅ Hosted API: `codehub-api` runs on Vercel (Container preset) with a TiDB Cloud Starter database; see the Deploy section of its README
 
 ---
 

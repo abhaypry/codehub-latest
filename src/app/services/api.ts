@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 // Address of the PHP API: XAMPP while developing (ng serve), the hosted one in the production build
 export const API_BASE = isDevMode()
   ? 'http://localhost/codehub-api'
-  : 'https://codehub-api-production.up.railway.app';
+  : 'https://codehub-api-six.vercel.app';
 
 /**
  * API Service
