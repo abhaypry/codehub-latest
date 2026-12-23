@@ -128,7 +128,7 @@ practice_rounds (id, user_id, mode, score, rewarded, played_at)
 2. **Card borders** — cards use `border-bottom: 4-5px solid var(--border)` for depth effect.
 3. **Font** — Nunito, weights 700/800/900. Bold and chunky everywhere.
 4. **Neon green** is the ONLY primary color. No purple, no blue as primary.
-5. **Navigation** — Top sticky navbar (not bottom). Shows streak 🔥, XP ⚡, hearts ❤️ when logged in.
+5. **Navigation** — Sidebar on wide screens, a fixed bar at the bottom on phones (820px and below). The public landing page keeps its top navbar. Shows streak 🔥, XP ⚡, hearts ❤️ when logged in.
 6. **Lesson path** — Winding S-curve on Dashboard with nodes: `done` (green ✓), `active` (pulsing green ▶), `locked` (grey 🔒).
 7. **Hearts system** — 5 hearts max. Lose 1 per wrong quiz answer. 0 hearts = quiz blocked.
 8. **Uppercase labels** — nav links, badges, form labels are `text-transform: uppercase`.
