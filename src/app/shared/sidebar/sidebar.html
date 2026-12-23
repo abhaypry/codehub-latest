@@ -12,11 +12,6 @@
       <span class="nav-label">LEARN</span>
     </a>
 
-    <a routerLink="/practice" routerLinkActive="nav-active" class="nav-link">
-      <span class="nav-icon"><img src="assets/icons/practice.svg" alt="" class="nav-svg-icon" /></span>
-      <span class="nav-label">PRACTICE</span>
-    </a>
-
     <a routerLink="/leaderboard" routerLinkActive="nav-active" class="nav-link">
       <span class="nav-icon"><img src="assets/icons/leaderboard icon.svg" alt="" class="nav-svg-icon" /></span>
       <span class="nav-label">LEADERBOARD</span>
@@ -27,17 +22,13 @@
       <span class="nav-label">QUESTS</span>
     </a>
 
-    <a routerLink="/shop" routerLinkActive="nav-active" class="nav-link">
-      <span class="nav-icon"><img src="assets/icons/shop.svg" alt="" class="nav-svg-icon" /></span>
-      <span class="nav-label">SHOP</span>
-    </a>
-
     <a routerLink="/courses" routerLinkActive="nav-active" class="nav-link">
-      <span class="nav-icon"><img src="assets/icons/books.svg" alt="" class="nav-svg-icon" /></span>
+      <span class="nav-icon"><img src="assets/icons/shop.svg" alt="" class="nav-svg-icon" /></span>
       <span class="nav-label">COURSES</span>
     </a>
 
-    <a routerLink="/profile" routerLinkActive="nav-active" class="nav-link">
+    <!-- Practice and Shop open from the profile page, so they light up this button too -->
+    <a routerLink="/profile" class="nav-link" [class.nav-active]="inProfile">
       <span class="nav-icon">
         @if (user?.avatar && !avatarError) {
           <img [src]="avatarBase + user.avatar" class="sidebar-av-img" alt=""

@@ -222,6 +222,10 @@
   border-radius: 16px;
   padding: 16px 18px;
 }
+.play-card { color: var(--text); text-decoration: none; transition: border-color 0.15s, transform 0.1s; }
+.play-card:hover { border-color: var(--primary); }
+.play-card:active { transform: translateY(2px); }
+.play-card .sc-lbl { display: block; }
 .sc-icon { font-size: 28px; flex-shrink: 0; display: flex; align-items: center; }
 .sc-svg { width: 36px; height: 36px; object-fit: contain; }
 .sc-val {

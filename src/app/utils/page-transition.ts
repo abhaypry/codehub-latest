@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, ViewTransitionInfo } from '@angular/router';
 
-// Order of the pages in the menu: going down slides one way, going up the other
-const MENU = ['learn', 'practice', 'leaderboard', 'quests', 'shop', 'courses', 'profile'];
+// Order of the pages in the menu, then the ones that open from the profile: going down slides one way, going up the other
+const MENU = ['learn', 'leaderboard', 'quests', 'courses', 'profile', 'practice', 'shop'];
 
 export type PageMove = 'enter' | 'leave' | 'next' | 'back' | 'fade';
 
