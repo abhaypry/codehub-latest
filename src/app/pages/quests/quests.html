@@ -6,7 +6,7 @@
       <!-- ── LEFT: Daily quests ── -->
       <div class="quests-main">
 
-        <div class="quests-header">
+        <div class="quests-header page-hero hero-photo" style="--photo: url(/assets/photos/quests.webp)">
           <div>
             <h1 class="page-title">Daily Quests</h1>
             <p class="page-sub">Resets every day · Earn bonus XP</p>
@@ -15,7 +15,7 @@
         </div>
 
         @for (q of dailyQuests; track q.id) {
-          <div class="quest-card" [class.done]="q.claimed">
+          <div class="quest-card rise" [style.--i]="$index + 1" [class.done]="q.claimed">
 
             <div class="quest-left">
               <div class="quest-icon"><img [src]="q.icon" class="quest-icon-img" alt=""></div>

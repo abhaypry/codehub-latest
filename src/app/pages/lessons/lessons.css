@@ -1,9 +1,12 @@
 .page { max-width: 720px; margin: 0 auto; padding: 32px 24px; }
 .breadcrumb { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 20px; display: flex; gap: 8px; }
 .breadcrumb a { color: var(--primary); }
-.page-header { margin-bottom: 28px; }
-.page-header h1 { font-size: 26px; font-weight: 900; margin-bottom: 4px; }
-.page-header p { color: var(--text-muted); font-weight: 600; }
+.course-hero { display: flex; align-items: center; gap: 20px; }
+.hero-logo { width: 72px; height: 72px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35)); }
+.hero-text { flex: 1; min-width: 0; }
+.hero-progress { display: flex; align-items: center; gap: 12px; margin-top: 14px; max-width: 360px; font-weight: 900; font-size: 14px; }
+.hero-progress .progress { flex: 1; background: rgba(0,0,0,0.35); }
+.hero-progress .progress > div { background: #fff; }
 
 .lessons-list { display: flex; flex-direction: column; gap: 10px; }
 
@@ -45,5 +48,20 @@
 .lesson-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .btn-sm { padding: 9px 18px; font-size: 13px; border-radius: 10px; }
 
+.lesson-locked { opacity: 0.55; }
+.lesson-locked:hover { border-color: var(--border); transform: none; }
+.lock { font-size: 13px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .lesson-card { flex-wrap: wrap; padding: 14px; }
+  .lesson-info { min-width: 60%; }
+  .lesson-right { width: 100%; justify-content: flex-end; }
+}
+
 .lessons-status { padding: 40px 0; text-align: center; color: var(--text-muted); font-weight: 700; }
 .lessons-status p { margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .course-hero { gap: 14px; }
+  .hero-logo { width: 52px; height: 52px; }
+}

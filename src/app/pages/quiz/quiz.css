@@ -289,3 +289,13 @@
 @media (max-width: 600px) {
   .options-grid { grid-template-columns: 1fr; }
 }
+
+/* Which answers were right, shown with the results */
+.review { list-style: none; width: 100%; max-width: 520px; display: grid; gap: 8px; text-align: left; }
+.review li {
+  display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; line-height: 1.45;
+  background: var(--bg2); border: 2px solid var(--border); border-bottom-width: 4px; color: var(--text-muted); overflow-wrap: anywhere;
+}
+.review strong { color: var(--text); font-weight: 800; }
+.review-mark { color: var(--danger); font-weight: 900; font-size: 17px; }
+.review .right .review-mark { color: var(--primary); }

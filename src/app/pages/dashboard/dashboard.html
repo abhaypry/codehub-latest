@@ -4,10 +4,22 @@
 
   <!-- ══ MAIN PATH AREA ══ -->
   <main class="path-area">
+    <!-- Shown when the screen is too narrow for the right panel -->
+    <div class="top-stats">
+      <span title="Streak"><img [src]="(user?.streak || 0) > 0 ? 'assets/icons/steak icon.svg' : 'assets/icons/grey steak.svg'" alt="Streak"> {{ user?.streak || 0 }}</span>
+      <span title="XP"><img src="assets/icons/energy icon.svg" alt="XP"> {{ user?.xp || 0 }}</span>
+      <span title="Hearts"><img src="assets/icons/heart icon.svg" alt="Hearts"> {{ trialSuccess ? '∞' : user?.hearts || 0 }}</span>
+      <span title="Daily target"><img src="assets/icons/quests icon.svg" alt="Daily target"> {{ dailyXp }}/{{ dailyXpGoal }}</span>
+    </div>
     @if (coursesLoading) {
       <div class="courses-loading">
         <div class="courses-loading-spinner"></div>
         <p class="courses-loading-text">Loading your courses...</p>
+      </div>
+    } @else if (coursesError) {
+      <div class="page-status" role="alert">
+        <p>Cannot reach the server. Please try again.</p>
+        <button class="btn-duo btn-duo-primary" (click)="loadCourses()">Try again</button>
       </div>
     } @else if (noCoursesEnrolled) {
       <div class="no-courses-state">
@@ -53,10 +65,10 @@
       </div>
 
       <!-- Section banner -->
-      <div class="section-banner" [style.background]="selectedCourse?.color" [style.box-shadow]="'0 6px 0 ' + selectedCourse?.colorDark">
+      <div class="section-banner rise" [style.background]="banner(selectedCourse)" [style.box-shadow]="'0 6px 0 ' + selectedCourse?.colorDark">
         <div class="banner-inner">
           <div class="banner-text">
-            <p class="banner-unit">← UNIT 1 · {{ selectedCourse?.title | uppercase }}</p>
+            <p class="banner-unit">UNIT 1 · {{ selectedCourse?.title | uppercase }}</p>
             <p class="banner-title">{{ selectedCourse?.description }}</p>
           </div>
           <button class="banner-guide-btn" (click)="showGuidebook = true">GUIDEBOOK</button>
@@ -69,8 +81,8 @@
           <div class="gb-modal" (click)="$event.stopPropagation()">
             <div class="gb-modal-header">
               <div class="gb-course-badge" [style.background]="selectedCourse?.color">
-                @if (getCourseIcon(selectedCourse?.icon)) {
-                  <img [src]="getCourseIcon(selectedCourse?.icon)" [alt]="selectedCourse?.title" class="gb-course-logo">
+                @if (getCourseIcon(selectedCourse?.title)) {
+                  <img [src]="getCourseIcon(selectedCourse?.title)" [alt]="selectedCourse?.title" class="gb-course-logo">
                 }
                 {{ selectedCourse?.title }}
               </div>
@@ -138,13 +150,13 @@
             </div>
           }
 
-          <div class="path-row" [attr.data-pos]="node.pos">
+          <div class="path-row rise" [style.--i]="i" [attr.data-pos]="node.pos">
 
             @if (node.state === 'active') {
               <div class="node-wrapper">
                 <div class="start-chip">START</div>
                 <a [routerLink]="['/lessons', node.id, 'learn']" [queryParams]="{course_id: selectedCourse?.id, order: node.order_num}" class="node node-active">
-                  <span class="node-icon">⭐</span>
+                  <svg class="node-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
                   <div class="node-xp-badge active-badge">+{{ node.xp_reward }} XP</div>
                 </a>
                 <div class="node-label active-label">{{ node.title }}</div>
@@ -153,7 +165,7 @@
             } @else if (node.state === 'done') {
               <div class="node-wrapper">
                 <a [routerLink]="['/lessons', node.id, 'learn']" [queryParams]="{course_id: selectedCourse?.id, order: node.order_num}" class="node node-done">
-                  <span class="node-icon">⭐</span>
+                  <svg class="node-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   <div class="node-xp-badge done-badge">+{{ node.xp_reward }} XP</div>
                 </a>
                 <div class="node-label done-label">{{ node.title }}</div>
@@ -162,7 +174,7 @@
             } @else {
               <div class="node-wrapper">
                 <div class="node node-locked">
-                  <span class="node-icon">⭐</span>
+                  <span class="node-icon">🔒</span>
                   <div class="node-xp-badge locked-badge">+{{ node.xp_reward }} XP</div>
                 </div>
                 <div class="node-label locked-label">{{ node.title }}</div>
@@ -200,8 +212,14 @@
               </div>
             </div>
             <div class="path-tease-cta">
-              <span class="tease-lock-icon">🔒</span>
-              <p class="tease-msg">Complete above lessons to unlock more!</p>
+              @if (courseComplete) {
+                <span class="tease-lock-icon">🏆</span>
+                <p class="tease-msg">Course complete! Pick your next one.</p>
+                <a routerLink="/courses" class="btn-duo btn-duo-primary">Browse courses</a>
+              } @else {
+                <span class="tease-lock-icon">🔒</span>
+                <p class="tease-msg">Finish the lessons above to unlock the next one!</p>
+              }
             </div>
           </div>
         }
@@ -229,7 +247,7 @@
       </div>
       <div class="rp-stat">
         <span class="rp-icon"><img src="assets/icons/heart icon.svg" alt="" class="stat-svg-icon" /></span>
-        <span class="rp-val red">{{ user?.hearts || 0 }}</span>
+        <span class="rp-val red">{{ trialSuccess ? '∞' : user?.hearts || 0 }}</span>
       </div>
     </div>
 
@@ -280,7 +298,7 @@
     <div class="rp-card">
       <div class="rp-card-header">
         <span class="rp-card-title">Daily Target</span>
-        <a routerLink="/profile" class="rp-card-link">SEE ALL</a>
+        <a routerLink="/quests" class="rp-card-link">SEE ALL</a>
       </div>
       <div class="rp-card-body">
         <span class="dt-bolt">⚡</span>

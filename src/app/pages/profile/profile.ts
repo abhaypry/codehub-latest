@@ -6,14 +6,21 @@ import { Api } from '../../services/api';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { ThemeService, THEMES } from '../../services/theme';
 import { getCourseIconUrl } from '../../utils/course-icons';
+import { Sound } from '../../services/sound';
+import { leagueFor } from '../../utils/league';
+import { SoundToggle } from '../../shared/sound-toggle/sound-toggle';
 
 // Image paths for avatar and banner options
 const AVATAR_BASE = '/assets/';
-const SITE_URL = 'https://codehub-latest.vercel.app'; // Shared in invitations
+const SITE_URL = 'https://codehhub.vercel.app'; // Shared in invitations
 const BOY_AVATARS  = ['avatars/boy/boy1.png',  'avatars/boy/boy2.png',  'avatars/boy/boy3.png'];
 const GIRL_AVATARS = ['avatars/girl/girl1.png', 'avatars/girl/girl2.png',
                       'avatars/girl/girl3.png', 'avatars/girl/girl4.png'];
-const BANNERS      = ['banners/banner1.png', 'banners/banner2.png', 'banners/banner3.png'];
+const BANNERS      = [
+  'banners/banner1.png', 'banners/banner2.png', 'banners/banner3.png',
+  // Photos 4-13; the API accepts exactly this list (update_banner.php)
+  ...Array.from({ length: 10 }, (_, i) => `banners/banner${i + 4}.webp`)
+];
 
 /**
  * Profile Page Component
@@ -23,7 +30,7 @@ const BANNERS      = ['banners/banner1.png', 'banners/banner2.png', 'banners/ban
  */
 @Component({
   selector: 'app-profile',
-  imports: [CommonModule, FormsModule, Sidebar],
+  imports: [CommonModule, FormsModule, Sidebar, SoundToggle],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
@@ -102,8 +109,8 @@ export class Profile implements OnInit {
       { icon: 'assets/icons/leaderboard icon.svg', label: 'Top 10',           desc: 'Reach top 10 on leaderboard',    unlocked: rank <= 10  },
       { icon: 'assets/icons/leaderboard icon.svg', label: 'Top 3',            desc: 'Reach top 3 on leaderboard',     unlocked: rank <= 3   },
       { icon: 'assets/icons/leaderboard icon.svg', label: 'Champion',         desc: 'Reach #1 on leaderboard',        unlocked: rank === 1  },
-      { icon: 'assets/icons/diamond icon.svg',     label: 'Sapphire',         desc: 'Reach Sapphire league',          unlocked: streak >= 7  },
-      { icon: 'assets/icons/diamond icon.svg',     label: 'Diamond',          desc: 'Earn 1000 XP and 30-day streak', unlocked: xp >= 1000 && streak >= 30 },
+      { icon: 'assets/icons/diamond icon.svg',     label: 'Sapphire',         desc: 'Reach the Sapphire league (600 XP)', unlocked: xp >= 600 },
+      { icon: 'assets/icons/diamond icon.svg',     label: 'Diamond',          desc: 'Reach the Diamond league (1000 XP)', unlocked: xp >= 1000 },
       { icon: 'assets/icons/quests icon.svg',      label: 'Perfect Score',    desc: 'Complete a quiz with 100%',      unlocked: !!this.profile?.perfect_quiz },
     ];
   }
@@ -238,7 +245,7 @@ export class Profile implements OnInit {
   }
 
   readonly themes = THEMES;
-  constructor(private auth: Auth, private api: Api, private cdr: ChangeDetectorRef, public theme: ThemeService) {}
+  constructor(private auth: Auth, private api: Api, private cdr: ChangeDetectorRef, public theme: ThemeService, private sound: Sound) {}
 
   /**
    * Load profile page
@@ -303,6 +310,8 @@ export class Profile implements OnInit {
   }
 
   // ====== COMPUTED PROPERTIES (Getters) ======
+  // League, decided by total XP
+  get league()    { return leagueFor(this.profile?.xp || 0); }
   // User's current level (100 XP per level, starting at level 1)
   get level()     { return this.profile ? Math.floor((this.profile.xp || 0) / 100) + 1 : 1; }
   // XP progress within current level (0-99)
@@ -377,7 +386,7 @@ export class Profile implements OnInit {
     this.bannerEditOpen = true;
   }
   closeBannerEdit() { this.bannerEditOpen = false; }
-  selectBanner(path: string) { this.selectedBanner = path; }
+  selectBanner(path: string) { this.sound.play('tap'); this.selectedBanner = path; }
 
   saveBanner() {
     if (!this.selectedBanner) return;

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { Auth } from '../../services/auth';
 import { Api } from '../../services/api';
+import { Sound } from '../../services/sound';
 
 interface Quest {
   id: number;
@@ -43,7 +44,7 @@ export class Quests implements OnInit, OnDestroy {
   timerDisplay = ''; // Countdown to reset (HH:MM:SS)
   private timerInterval: any; // Timer interval
 
-  constructor(private auth: Auth, private api: Api, private cdr: ChangeDetectorRef) {}
+  constructor(private auth: Auth, private api: Api, private cdr: ChangeDetectorRef, private sound: Sound) {}
 
   get totalEarned(): number {
     return this.dailyQuests.filter(q => q.claimed).reduce((sum, q) => sum + q.xp, 0);
@@ -55,7 +56,9 @@ export class Quests implements OnInit, OnDestroy {
   }
 
   private startTimer() {
+    let day = this.todayKey;
     const tick = () => {
+      if (day !== this.todayKey) { day = this.todayKey; this.loadQuests(); } // a new day brings new quests
       const now = new Date();
       const midnight = new Date(now);
       midnight.setUTCHours(24, 0, 0, 0); // the server's day starts at midnight UTC
@@ -133,6 +136,7 @@ export class Quests implements OnInit, OnDestroy {
     this.api.claimQuest(this.user?.id || 0, quest.id, quest.xp).subscribe({
       next: (res: any) => {
         if (res.success) {
+          this.sound.play('coin');
           const stored = this.auth.getUser();
           if (stored) this.auth.setUser({ ...stored, xp: res.total_xp });
           this.user = this.auth.getUser();

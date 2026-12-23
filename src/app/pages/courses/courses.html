@@ -2,15 +2,26 @@
 <app-sidebar></app-sidebar>
 <div class="page-content">
 <div class="page">
-  <div class="page-header">
+  <header class="page-hero hero-photo" style="--photo: url(/assets/photos/courses.webp)">
     <h1>All Courses</h1>
     <p>Pick a language and start earning XP</p>
-  </div>
+  </header>
+
+  @if (error) {
+    <div class="page-status" role="alert">
+      <p>{{ error }}</p>
+      @if (courses.length === 0) { <button class="btn-duo btn-duo-primary" (click)="loadCourses()">Try again</button> }
+    </div>
+  } @else if (loading && courses.length === 0) {
+    <p class="page-status">Loading courses...</p>
+  } @else if (courses.length === 0) {
+    <p class="page-status">No courses yet.</p>
+  }
 
   <div class="courses-grid">
     @for (course of courses; track course.id) {
-      <div class="course-card">
-        <div class="course-banner" [style.background]="course.color">
+      <div class="course-card rise" [style.--i]="$index">
+        <div class="course-banner" [style.background]="banner(course)">
           @if (course.iconUrl) {
             <img [src]="course.iconUrl" [alt]="course.title" class="course-lang-logo" (error)="course.iconUrl = ''">
           } @else {
@@ -22,12 +33,18 @@
           <p>{{ course.description }}</p>
           <div class="course-meta">
             <span><img src="assets/icons/learn icon.svg" class="inline-icon" alt=""> {{ course.lessons || 0 }} lessons</span>
-            <span><img src="https://cdn-icons-png.flaticon.com/512/5189/5189306.png" class="inline-icon" alt=""> {{ course.students || 0 | number }} {{ course.students == 1 ? 'student' : 'students' }}</span>
+            <span><img src="assets/icons/friends.svg" class="inline-icon" alt=""> {{ course.students || 0 | number }} {{ course.students == 1 ? 'student' : 'students' }}</span>
           </div>
+          @if (isEnrolled(course.id) && course.lessons > 0) {
+            <div class="course-progress">
+              <div class="progress"><div [style.width.%]="progress(course)"></div></div>
+              <span>{{ completed[+course.id] || 0 }} / {{ course.lessons }}</span>
+            </div>
+          }
           @if (!enrolledLoaded) {
             <button class="btn-duo btn-duo-grey course-btn" disabled>&nbsp;</button>
           } @else if (isEnrolled(course.id)) {
-            <button class="btn-duo btn-duo-primary course-btn" (click)="continueCourse(course)">Continue →</button>
+            <button class="btn-duo btn-duo-primary course-btn" (click)="continueCourse(course)">{{ progress(course) === 100 ? 'Review' : 'Continue →' }}</button>
             <a [routerLink]="['/courses', course.id, 'lessons']" class="btn-duo btn-duo-outline course-btn">Quizzes</a>
           } @else {
             <button class="btn-duo btn-duo-primary course-btn"

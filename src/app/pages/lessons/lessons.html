@@ -3,12 +3,21 @@
 <div class="page-content">
 <div class="page">
   <div class="breadcrumb">
-    <a routerLink="/courses">Courses</a> <span>/</span> <span>Lessons</span>
+    <a routerLink="/courses">Courses</a> <span>/</span> <span>{{ course()?.title || 'Lessons' }}</span>
   </div>
-  <div class="page-header">
-    <h1>Lessons</h1>
-    <p>Complete each lesson quiz to earn XP</p>
-  </div>
+  <header class="page-hero course-hero" [style.background]="banner(course())">
+    @if (icon(course()?.title || '')) { <img [src]="icon(course().title)" alt="" class="hero-logo"> }
+    <div class="hero-text">
+      <h1>{{ course()?.title || 'Lessons' }}</h1>
+      <p>Finish the lessons in order to unlock the next one</p>
+      @if (lessons().length) {
+        <div class="hero-progress">
+          <div class="progress"><div [style.width.%]="done() / lessons().length * 100"></div></div>
+          <span>{{ done() }} / {{ lessons().length }}</span>
+        </div>
+      }
+    </div>
+  </header>
 
   <div class="lessons-list">
     @if (loading()) {
@@ -22,7 +31,7 @@
       <p class="lessons-status">No lessons in this course yet.</p>
     }
     @for (lesson of lessons(); track lesson.id; let i = $index) {
-      <div class="lesson-card" [class.lesson-done]="lesson.done">
+      <div class="lesson-card rise" [style.--i]="i" [class.lesson-done]="lesson.done" [class.lesson-locked]="lesson.state === 'locked'">
         <div class="lesson-num" [class.num-done]="lesson.done">
           @if (lesson.done) { ✓ } @else { {{ i + 1 }} }
         </div>
@@ -33,9 +42,12 @@
         <div class="lesson-right">
           <span class="badge badge-xp">+{{ lesson.xp_reward }} XP</span>
           @if (lesson.done) {
-            <a [routerLink]="['/lessons', lesson.id, 'quiz']" class="btn btn-outline btn-sm">Redo</a>
+            <a [routerLink]="['/lessons', lesson.id, 'quiz']" class="btn btn-outline btn-sm">Redo quiz</a>
+          } @else if (lesson.state === 'locked') {
+            <span class="lock" title="Finish the lessons above first">🔒 Locked</span>
           } @else {
-            <a [routerLink]="['/lessons', lesson.id, 'quiz']" class="btn-duo btn-duo-primary btn-sm">Start</a>
+            <a [routerLink]="['/lessons', lesson.id, 'learn']" [queryParams]="{ course_id: courseId, order: lesson.order_num }" class="btn-duo btn-duo-primary btn-sm">Learn</a>
+            <a [routerLink]="['/lessons', lesson.id, 'quiz']" class="btn btn-outline btn-sm">Quiz</a>
           }
         </div>
       </div>

@@ -279,3 +279,59 @@ input, textarea { font-family: inherit; }
 .inline-icon { width: 18px; height: 18px; vertical-align: middle; display: inline-block; object-fit: contain; margin-right: 3px; }
 .header-icon { width: 32px; height: 32px; vertical-align: middle; object-fit: contain; margin-right: 6px; }
 .quest-icon-img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+
+/* ── Page header with a photo ── */
+.page-hero {
+  border-radius: 20px;
+  padding: 30px 28px;
+  margin-bottom: 28px;
+  color: #fff;
+  border-bottom: 5px solid rgba(0,0,0,0.35);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+}
+.page-hero h1 { font-size: 28px; font-weight: 900; line-height: 1.2; }
+.page-hero p  { font-size: 15px; font-weight: 700; margin-top: 4px; color: rgba(255,255,255,0.9); }
+.hero-photo { background: linear-gradient(90deg, rgba(20,20,20,0.92) 25%, rgba(20,20,20,0.35)), var(--photo) center / cover; }
+
+/* ── Progress bar ── */
+.progress { height: 12px; border-radius: 8px; background: var(--bg3); overflow: hidden; }
+.progress > div { height: 100%; border-radius: 8px; background: var(--primary); transition: width 0.4s ease; }
+
+/* ── Loading, empty and error messages ── */
+.page-status { padding: 40px 0; text-align: center; color: var(--text-muted); font-weight: 700; }
+.page-status p { margin-bottom: 16px; }
+
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* ── Phones: the sidebar becomes a bar on top ── */
+@media (max-width: 820px) {
+  .app-layout { flex-direction: column; }
+  .page-content { padding: 20px 16px 48px; overflow-y: visible; }
+  .page-hero { padding: 24px 20px; }
+  .page-hero h1 { font-size: 23px; }
+}
+
+/* ── Entrance animations. Set --i to the position in a list to stagger the items ── */
+@keyframes rise     { from { opacity: 0; transform: translateY(22px); } }
+@keyframes grow-x   { from { transform: scaleX(0); } }
+@keyframes grow-y   { from { transform: scaleY(0); } }
+@keyframes pop-in   { from { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } }
+@keyframes bob      { 50% { transform: translateY(-6px); } }
+@keyframes photo-pan { from { background-position: center, 50% 30%; } to { background-position: center, 50% 70%; } }
+
+/* "backwards" and not "both": afterwards the hover effects must work again */
+.rise   { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 55ms) backwards; }
+.pop-in { animation: pop-in 0.4s ease-out calc(var(--i, 0) * 55ms) backwards; }
+.page-hero   { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.hero-photo { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards, photo-pan 16s ease-in-out infinite alternate; }
+.progress > div { transform-origin: left; animation: grow-x 0.8s ease-out 0.25s backwards; }
+
+/* Fade between pages */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
