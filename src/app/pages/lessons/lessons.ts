@@ -46,7 +46,7 @@ export class Lessons implements OnInit {
       next: (res: any) => {
         this.loading.set(false);
         if (res.success) {
-          this.lessons.set(res.lessons || []);
+          this.lessons.set((res.lessons || []).map((l: any) => ({ ...l, done: Number(l.completed) === 1 })));
         } else {
           this.error.set('Could not load lessons.');
         }

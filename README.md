@@ -20,7 +20,7 @@ streaks, complete daily quests and climb a leaderboard.
 
 ## Features
 
-- **4 courses, 40 lessons, 154 quiz questions** covering C, C++, Java and C#
+- **4 courses, 40 lessons, 200 quiz questions** covering C, C++, Java and C#
 - **Hearts, XP, levels and streaks:** a failed quiz costs a heart, and hearts refill once a day
 - **Daily and weekly quests** with bonus XP
 - **Social:** profiles, avatars, following and a leaderboard
@@ -46,7 +46,7 @@ The API lives in a separate repository, `codehub-api`.
   for a while. Each private endpoint takes the user from the token, never from the request.
 - **Fast first load.** Pages load on demand, which cut the first download from 805 kB to under 500 kB.
 - **Modern Angular.** Standalone components, signals, functional guards and interceptors, and no zone.js.
-- **Tested on every push.** Unit tests cover login, sessions and quizzes. The API has 35 end-to-end checks that run on
+- **Tested on every push.** Unit tests cover login, sessions and quizzes. The API has 47 end-to-end checks that run on
   MySQL and TiDB.
 
 ## Run it locally
@@ -61,8 +61,9 @@ npm install
 npm start
 ```
 
-Open <http://localhost:4200>. The API address is `API_BASE` in `src/app/services/api.ts`; to use a local API, follow the
-`codehub-api` README and set it to `http://localhost:8080`.
+Open <http://localhost:4200>. While developing, the app uses the API at `http://localhost/codehub-api` (XAMPP); see the
+`codehub-api` README to set it up. The production build uses the hosted address. Both are in `API_BASE` in
+`src/app/services/api.ts`.
 
 ```bash
 npm test -- --watch=false

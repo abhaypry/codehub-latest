@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { getCourseIconUrl } from '../../utils/course-icons';
 import { Api } from '../../services/api';
 import { Auth } from '../../services/auth';
@@ -14,7 +14,7 @@ import { Sidebar } from '../../shared/sidebar/sidebar';
  */
 @Component({
   selector: 'app-courses',
-  imports: [CommonModule, Sidebar],
+  imports: [CommonModule, RouterLink, Sidebar],
   templateUrl: './courses.html',
   styleUrl: './courses.css'
 })
@@ -84,6 +84,12 @@ export class Courses implements OnInit {
 
   isEnrolled(courseId: number): boolean {
     return this.enrolledIds.has(Number(courseId));
+  }
+
+  // Open an enrolled course on the dashboard
+  continueCourse(course: any) {
+    this.auth.setCache('preferred_course_' + this.auth.getUser()?.id, course);
+    this.router.navigate(['/learn']);
   }
 
   getCourseIcon(title: string): string {
