@@ -30,6 +30,7 @@ const BANNERS      = ['banners/banner1.png', 'banners/banner2.png', 'banners/ban
 export class Profile implements OnInit {
   // User profile data
   profile: any = null; // Loaded from backend
+  enrolledCourses: { id: number; title: string; iconUrl: string }[] = []; // Shown as icons under the name
   saveError = ''; // Error message if save failed
 
   // ====== AVATAR PICKER ======
@@ -250,6 +251,7 @@ export class Profile implements OnInit {
     if (user) {
       this.profile = { rank: null, ...user };
       this.loadProfile(user.id);
+      this.loadEnrolledCourses(user.id);
       this.loadFollowing();
       this.loadFollowers();
     }
@@ -282,6 +284,19 @@ export class Profile implements OnInit {
           }
           this.cdr.detectChanges();
         }
+      },
+      error: () => {}
+    });
+  }
+
+  // Fetch the courses the user has joined
+  private loadEnrolledCourses(userId: number) {
+    this.api.getUserCourses(userId).subscribe({
+      next: (res: any) => {
+        this.enrolledCourses = (res.courses || [])
+          .map((c: any) => ({ id: c.id, title: c.title, iconUrl: getCourseIconUrl(c.title) }))
+          .filter((c: any) => c.iconUrl);
+        this.cdr.detectChanges();
       },
       error: () => {}
     });

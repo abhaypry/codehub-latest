@@ -49,11 +49,13 @@
                 <strong>{{ followersLoaded ? followers.length : '—' }}</strong> followers
               </span>
             </div>
-            <div class="flag-row">
-              <img src="assets/icons/languages/python.svg" alt="Python" class="flag-badge-logo">
-              <img src="assets/icons/languages/java.svg" alt="Java" class="flag-badge-logo">
-              <img src="assets/icons/languages/html5.svg" alt="HTML" class="flag-badge-logo">
-            </div>
+            @if (enrolledCourses.length) {
+              <div class="flag-row">
+                @for (course of enrolledCourses; track course.id) {
+                  <img [src]="course.iconUrl" [alt]="course.title" [title]="course.title" class="flag-badge-logo">
+                }
+              </div>
+            }
           </div>
 
           <!-- Statistics -->
