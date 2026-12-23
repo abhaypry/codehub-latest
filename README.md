@@ -2,7 +2,7 @@
 
 > A gamified coding learning platform with XP, streaks, hearts, and a leaderboard.
 
-![Angular](https://img.shields.io/badge/Angular-17+-DD0031?style=flat-square&logo=angular)
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?style=flat-square&logo=angular)
 ![PHP](https://img.shields.io/badge/Backend-PHP-777BB4?style=flat-square&logo=php)
 ![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?style=flat-square&logo=mysql)
 ![XAMPP](https://img.shields.io/badge/Server-XAMPP-FB7A24?style=flat-square&logo=apache)
@@ -19,10 +19,12 @@ CodeHub teaches programming languages through bite-sized lessons and multiple-ch
 
 | Layer | Technology |
 |---|---|
-| Frontend | Angular 17+ (TypeScript, standalone components) |
+| Frontend | Angular 21 (TypeScript, standalone components, signals) |
 | Backend | PHP REST API |
 | Database | MySQL via phpMyAdmin |
+| Backend Hosting | Railway |
 | Local Server | XAMPP (Apache + MySQL) |
+| Tests | Vitest, run by GitHub Actions |
 | Fonts | Google Fonts — Nunito |
 
 ---
@@ -102,10 +104,13 @@ user_progress  (id, user_id, lesson_id, completed, score, completed_at)
 | `/` | Home | No |
 | `/login` | Login | No |
 | `/register` | Register | No |
-| `/dashboard` | Dashboard | Yes |
+| `/choose` | Course selection after signup | Yes |
+| `/learn` | Dashboard (`/dashboard` redirects here) | Yes |
 | `/courses` | Courses | Yes |
 | `/courses/:id/lessons` | Lessons | Yes |
+| `/lessons/:id/learn` | Interactive lesson | Yes |
 | `/lessons/:id/quiz` | Quiz | Yes |
+| `/quests` | Daily and weekly quests | Yes |
 | `/leaderboard` | Leaderboard | Yes |
 | `/profile` | Profile | Yes |
 
@@ -115,7 +120,7 @@ user_progress  (id, user_id, lesson_id, completed, score, completed_at)
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18+)
+- [Node.js](https://nodejs.org/) (v22.12+)
 - [Angular CLI](https://angular.dev/tools/cli) — `npm install -g @angular/cli`
 - [XAMPP](https://www.apachefriends.org/) with Apache and MySQL
 
@@ -143,11 +148,16 @@ Open [http://localhost:4200](http://localhost:4200)
 
 ### 3. API Base URL
 
-```
-http://localhost/codehub-api/
-```
+The app uses the hosted API on Railway, set as `API_BASE` in `src/app/services/api.ts`.
+To use your local XAMPP backend, change it to `http://localhost/codehub-api`.
 
 > CORS is configured in `config.php` to allow `http://localhost:4200`.
+
+### 4. Tests
+
+```bash
+npm test -- --watch=false
+```
 
 ---
 

@@ -98,6 +98,13 @@
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "codehub:build:development",
+            "tsConfig": "tsconfig.spec.json"
+          }
         }
       }
     }
