@@ -57,7 +57,11 @@ C:/xampp/htdocs/codehub-api/        ← PHP backend
     ├── save_progress.php           ← POST: save quiz result + award XP
     ├── get_leaderboard.php         ← GET: top 10 users by XP
     ├── get_profile.php             ← GET: user stats + rank
-    └── update_hearts.php           ← POST: lose or refill hearts
+    ├── update_hearts.php           ← POST: lose or refill hearts
+    ├── check_answer.php            ← POST: check one answer while playing
+    ├── practice.php                ← GET: round questions/pairs, POST: grade + reward
+    ├── open_chest.php              ← POST: open a path chest
+    └── shop.php                    ← GET: items, POST: buy with gems
 ```
 
 ---
@@ -74,6 +78,9 @@ C:/xampp/htdocs/codehub-api/        ← PHP backend
 | `/courses/:id/lessons` | Lessons | Yes |
 | `/lessons/:id/quiz` | Quiz | Yes |
 | `/leaderboard` | Leaderboard | Yes |
+| `/quests` | Quests | Yes |
+| `/practice` | Practice (heart practice, lightning round, code match) | Yes |
+| `/shop` | Shop (spend gems) | Yes |
 | `/profile` | Profile | Yes |
 
 ---
@@ -86,6 +93,9 @@ courses        (id, title, description, icon, color)
 lessons        (id, course_id, title, content, order_num, xp_reward)
 quiz_questions (id, lesson_id, question, option_a, option_b, option_c, option_d, correct_option)
 user_progress  (id, user_id, lesson_id, completed, score, completed_at)
+user_chests    (user_id, course_id, after_lesson, opened_at)
+practice_rounds (id, user_id, mode, score, rewarded, played_at)
+-- users also has: gems, streak_freezes, xp_boost_until
 ```
 
 ---
@@ -118,10 +128,12 @@ user_progress  (id, user_id, lesson_id, completed, score, completed_at)
 2. **Card borders** — cards use `border-bottom: 4-5px solid var(--border)` for depth effect.
 3. **Font** — Nunito, weights 700/800/900. Bold and chunky everywhere.
 4. **Neon green** is the ONLY primary color. No purple, no blue as primary.
-5. **Navigation** — Top sticky navbar (not bottom). Shows streak 🔥, XP ⚡, hearts ❤️ when logged in.
+5. **Navigation** — Sidebar on wide screens, a fixed bar at the bottom on phones (820px and below). The public landing page keeps its top navbar. The menu has exactly 5 buttons: Learn, Leaderboard, Quests, Courses, Profile. Practice and Shop open from the Profile page. Shows streak 🔥, XP ⚡, hearts ❤️ when logged in.
 6. **Lesson path** — Winding S-curve on Dashboard with nodes: `done` (green ✓), `active` (pulsing green ▶), `locked` (grey 🔒).
 7. **Hearts system** — 5 hearts max. Lose 1 per wrong quiz answer. 0 hearts = quiz blocked.
 8. **Uppercase labels** — nav links, badges, form labels are `text-transform: uppercase`.
+9. **Text colors** — for text use `--primary-text`, `--warning-text`, `--danger-text`, `--gem-text` (not `--primary` etc.), so it stays readable in the light theme.
+10. **Game rewards** — gems, chests, practice rewards and shop prices are decided by the PHP backend, never by the page.
 
 ---
 

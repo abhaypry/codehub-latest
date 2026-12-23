@@ -87,7 +87,7 @@
 }
 .fbadge-heart {
   bottom: 90px; right: -10px;
-  background: var(--danger); color: #fff;
+  background: var(--danger-dark); color: #fff;
   animation: badge-float 2.4s ease-in-out infinite 1.6s;
 }
 @keyframes badge-float {
@@ -411,9 +411,9 @@
   font-size: 13px;
   font-weight: 800;
 }
-.pm-streak { color: var(--warning); }
+.pm-streak { color: var(--warning-text); }
 .pm-title  { color: var(--text); }
-.pm-xp     { color: var(--primary); }
+.pm-xp     { color: var(--primary-text); }
 
 .pm-lesson-tag {
   text-align: center;
@@ -438,7 +438,7 @@
   background: var(--bg3);
   padding: 2px 6px;
   border-radius: 6px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 13px;
 }
 .pm-opts {
@@ -459,12 +459,12 @@
 .pm-correct {
   background: rgba(4,232,141,0.15);
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .pm-wrong {
   background: rgba(255,75,75,0.1);
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 .pm-result {
   display: flex;
@@ -475,7 +475,7 @@
   border-top: 2px solid var(--primary);
 }
 .pm-result-icon { font-size: 20px; }
-.pm-result-text { font-size: 14px; font-weight: 800; color: var(--primary); }
+.pm-result-text { font-size: 14px; font-weight: 800; color: var(--primary-text); }
 
 /* ── Stats mock (Feature 2) ── */
 .stats-mock {
@@ -504,8 +504,8 @@
   color: var(--text-muted);
 }
 .sm-val { font-weight: 900; }
-.sm-val.green { color: var(--primary); }
-.sm-val.warn  { color: var(--warning); }
+.sm-val.green { color: var(--primary-text); }
+.sm-val.warn  { color: var(--warning-text); }
 .sm-divider { height: 2px; background: var(--border); }
 .sm-course-row {
   display: flex;
@@ -549,7 +549,7 @@
 .mm-streak-num {
   font-size: 18px;
   font-weight: 900;
-  color: var(--warning);
+  color: var(--warning-text);
 }
 .mm-streak-sub {
   font-size: 12px;
@@ -597,10 +597,7 @@
 }
 .mm-rank:last-child { border-bottom: none; }
 .mm-rank span:last-child { color: var(--text-muted); }
-.mm-rank.gold   { color: #ffd700; }
-.mm-rank.silver { color: #c0c0c0; }
-.mm-rank.bronze { color: #cd7f32; }
-.mm-rank.you    { color: var(--primary); background: var(--primary-light); }
+.mm-rank.you    { color: var(--primary-text); background: var(--primary-light); }
 
 /* ── Courses mock (Feature 4) ── */
 .courses-mock {
@@ -666,7 +663,7 @@
   font-size: 11px;
   font-weight: 800;
   background: var(--primary-light);
-  color: var(--primary);
+  color: var(--primary-text);
   border: 1px solid var(--primary);
 }
 
@@ -744,7 +741,7 @@
   width: auto;
   display: block;
 }
-.green { color: var(--primary); }
+.green { color: var(--primary-text); }
 .footer-tagline {
   font-size: 13px;
   color: var(--text-muted);
@@ -771,7 +768,7 @@
   text-decoration: none;
 }
 .fsocial:hover {
-  color: var(--primary);
+  color: var(--primary-text);
   border-color: var(--primary);
   background: var(--primary-light);
 }
@@ -864,7 +861,7 @@
   transition: color 0.15s;
   text-decoration: none;
 }
-.footer-col a:hover { color: var(--primary); }
+.footer-col a:hover { color: var(--primary-text); }
 
 /* ── Theme toggle ── */
 .footer-theme-row {
@@ -905,7 +902,7 @@
   text-decoration: none;
   transition: color 0.15s;
 }
-.footer-legal a:hover { color: var(--primary); }
+.footer-legal a:hover { color: var(--primary-text); }
 
 /* ══════════════════════════════════════
    RESPONSIVE
@@ -956,13 +953,13 @@
    TYPEWRITER
 ══════════════════════════════════════ */
 .tw-word {
-  color: var(--primary);
+  color: var(--primary-text);
   border-bottom: 3px solid var(--primary);
   padding-bottom: 2px;
 }
 .tw-cursor {
   display: inline-block;
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 900;
   margin-left: 1px;
   animation: tw-blink 0.85s step-end infinite;
@@ -1039,7 +1036,7 @@
 .sbi-sfx {
   font-size: 30px;
   font-weight: 900;
-  color: var(--primary);
+  color: var(--primary-text);
   line-height: 1;
 }
 .sbi-label {
@@ -1056,7 +1053,7 @@
   flex-shrink: 0;
   margin: 0 20px;
 }
-.sbi:hover .stat-val { color: var(--primary); transition: color 0.25s ease; }
+.sbi:hover .stat-val { color: var(--primary-text); transition: color 0.25s ease; }
 
 @media (max-width: 720px) {
   .stats-band { padding: 40px 24px; }
@@ -1348,13 +1345,13 @@
 .fbadge .fi              { font-size: 13px; vertical-align: middle; }
 .pm-streak .fi,
 .pm-xp .fi               { font-size: 11px; vertical-align: middle; }
-.pm-result-icon .fi      { font-size: 20px; color: var(--primary); }
-.sm-title .fi            { font-size: 15px; vertical-align: middle; color: var(--primary); }
+.pm-result-icon .fi      { font-size: 20px; color: var(--primary-text); }
+.sm-title .fi            { font-size: 15px; vertical-align: middle; color: var(--primary-text); }
 .sm-val .fi              { font-size: 12px; vertical-align: middle; }
 .mm-fire .fi             { font-size: 36px; display: block; line-height: 1; }
 .mm-hearts-row .fi       { font-size: 20px; vertical-align: middle; }
 .mm-rank .fi             { font-size: 14px; vertical-align: middle; }
-.cta-bot-mini .fi        { font-size: 80px; display: block; line-height: 1; color: var(--primary); }
+.cta-bot-mini .fi        { font-size: 80px; display: block; line-height: 1; color: var(--primary-text); }
 .mm-hearts-row .mm-lost .fi { color: var(--text-muted); }
 
 /* Colored vector icons (Twemoji-style inline SVGs) */
@@ -1386,7 +1383,7 @@
 }
 .mm-rank.gold   .rank-num { background: #ffd700; color: #1a1200; }
 .mm-rank.silver .rank-num { background: #c0c0c0; color: #1a1a1a; }
-.mm-rank.bronze .rank-num { background: #cd7f32; color: #fff; }
+.mm-rank.bronze .rank-num { background: #cd7f32; color: #1a0d00; }
 
 
 /* Keep the mascot and slide-in animations inside narrow screens */

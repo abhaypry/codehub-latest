@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, HostListener, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -6,6 +6,8 @@ import { Api } from '../../services/api';
 import { Sound } from '../../services/sound';
 import { Confetti } from '../../shared/confetti/confetti';
 import { SoundToggle } from '../../shared/sound-toggle/sound-toggle';
+import { NoHearts } from '../../shared/no-hearts/no-hearts';
+import { ResultStats } from '../../shared/result-stats/result-stats';
 import { shuffle } from '../../utils/shuffle';
 
 /**
@@ -18,7 +20,7 @@ import { shuffle } from '../../utils/shuffle';
  */
 @Component({
   selector: 'app-quiz',
-  imports: [CommonModule, RouterLink, Confetti, SoundToggle],
+  imports: [CommonModule, RouterLink, Confetti, SoundToggle, NoHearts, ResultStats],
   templateUrl: './quiz.html',
   styleUrl: './quiz.css'
 })
@@ -37,11 +39,16 @@ export class Quiz implements OnInit {
   answered  = false; // User has selected an answer (move to next)
 
   questions = signal<any[]>([]); // All quiz questions
+  verdict = signal<{ right: boolean; correct_option: string } | null>(null); // Feedback for the current answer
+  checking = signal(false); // Waiting for that feedback
+  combo = signal(0); // Right answers in a row
+  seconds = 0;
+  private startedAt = 0;
   answers: Record<number, string> = {}; // User's answers (question ID → selected option)
 
   review = signal<{ question: string; answer: string; right: boolean }[]>([]); // Shown with the results
 
-  quizResult = signal({ passed: false, score: 0, correct: 0, total: 0, xpEarned: 0 }); // Results after submission
+  quizResult = signal({ passed: false, score: 0, correct: 0, total: 0, xpEarned: 0, gems: 0, totalXp: 0 }); // Results after submission
 
   constructor(public auth: Auth, private api: Api, private route: ActivatedRoute, private router: Router, private sound: Sound) {}
 
@@ -81,6 +88,7 @@ export class Quiz implements OnInit {
     this.api.getQuiz(this.lessonId).subscribe({
       next: (res: any) => {
         this.loading.set(false);
+        this.startedAt = Date.now();
         if (res.success) {
           // Mix the options, so the position never gives the answer away
           this.questions.set((res.questions || []).map((q: any) => ({
@@ -114,7 +122,31 @@ export class Quiz implements OnInit {
     this.selected = opt;
     this.answers[this.question.id] = opt;
     this.answered = true;
-    this.sound.play('tap');
+    this.checkAnswer(this.question.id, opt);
+  }
+
+  // Right or wrong at once, like a game. Without a reply the quiz goes on; the server grades it at the end anyway
+  private checkAnswer(questionId: number, opt: string) {
+    this.checking.set(true);
+    this.api.checkAnswer(questionId, opt).subscribe({
+      next: (res: any) => {
+        this.checking.set(false);
+        if (!res.success) return;
+        this.verdict.set(res);
+        this.combo.update(n => res.right ? n + 1 : 0);
+        this.sound.play(!res.right ? 'wrong' : this.combo() % 3 === 0 ? 'combo' : 'correct');
+      },
+      error: () => this.checking.set(false)
+    });
+  }
+
+  // 1 to 4 pick an answer, Enter goes on
+  @HostListener('document:keydown', ['$event'])
+  onKey(e: KeyboardEvent) {
+    if (!this.questions().length || this.finished() || this.submitting() || this.noHearts() || this.error() || e.ctrlKey || e.metaKey || e.altKey) return;
+    const opt = this.question?.options?.[Number(e.key) - 1];
+    if (opt) this.select(opt);
+    else if (e.key === 'Enter' && this.answered && !this.checking()) { e.preventDefault(); this.next(); }
   }
 
   /**
@@ -124,6 +156,7 @@ export class Quiz implements OnInit {
    */
   next() {
     if (!this.isLast) {
+      this.verdict.set(null);
       this.current++;
       this.selected = this.answers[this.question.id] || null;
       this.answered = !!this.selected;
@@ -144,13 +177,21 @@ export class Quiz implements OnInit {
     this.selected = null;
     this.answered = false;
     this.answers = {};
+    this.verdict.set(null);
+    this.combo.set(0);
     this.questions.set([]);
     this.finished.set(false);
     if (this.auth.getHearts() === 0) this.tryRefill();
     else this.loadQuestions();
   }
 
+  resume() {
+    this.noHearts.set(false);
+    this.restart();
+  }
+
   private submitQuiz() {
+    this.seconds = Math.round((Date.now() - this.startedAt) / 1000);
     this.error.set('');
     this.submitting.set(true);
     const userId = this.auth.getUser()?.id || 0;
@@ -163,7 +204,9 @@ export class Quiz implements OnInit {
             score:    res.score,
             correct:  res.correct,
             total:    res.total,
-            xpEarned: res.xp_earned
+            xpEarned: res.xp_earned,
+            gems:     res.gems_earned || 0,
+            totalXp:  Number(res.user?.xp) || 0
           });
           this.review.set(!res.results ? [] : this.questions().map(q => ({
             question: q.question, answer: q['option_' + this.answers[q.id]], right: !!res.results[q.id]

@@ -1,0 +1,136 @@
+@switch (phase()) {
+
+  <!-- ══ CHOOSE A GAME ══ -->
+  @case ('hub') {
+    <div class="app-layout">
+      <app-sidebar></app-sidebar>
+      <main class="page-content">
+        <div class="hub">
+          <header class="page-hero hero-green">
+            <div>
+              <h1>Practice</h1>
+              <p>Short games with what you already learned. They never cost hearts.</p>
+              @if (info(); as i) {
+                <div class="chips">
+                  <span>🎁 {{ i.rounds_left }} rewarded {{ i.rounds_left === 1 ? 'round' : 'rounds' }} left today</span>
+                  @if (i.best) { <span>⚡ Lightning best: {{ i.best }}</span> }
+                </div>
+              }
+            </div>
+            <app-nexa-rive class="mascot" [size]="130" aria-hidden="true"></app-nexa-rive>
+          </header>
+
+          <div class="games">
+            @for (g of games; track g.mode) {
+              <button class="game rise" [style.--i]="$index + 1" (click)="start(g.mode)">
+                <img [src]="g.icon" alt="">
+                <span class="game-title">{{ g.title }}</span>
+                <span class="game-desc">{{ g.desc }}</span>
+                <span class="game-tag">{{ g.tag }}</span>
+                <span class="btn-duo btn-duo-primary">Play</span>
+              </button>
+            }
+          </div>
+          @if (info()?.rounds_left === 0) {
+            <p class="note">You collected all practice rewards for today. You can still play for fun.</p>
+          }
+        </div>
+      </main>
+    </div>
+  }
+
+  @case ('loading') { <div class="play center"><app-nexa-rive [size]="150" aria-hidden="true"></app-nexa-rive><p>Get ready…</p></div> }
+  @case ('saving')  { <div class="play center"><p>Counting your points…</p></div> }
+  @case ('error') {
+    <div class="play center" role="alert">
+      <p>Cannot reach the server. Please try again.</p>
+      <button class="btn-duo btn-duo-primary" (click)="retry()">Try again</button>
+      <button class="btn-duo btn-duo-outline" (click)="leave()">Leave</button>
+    </div>
+  }
+
+  <!-- ══ PLAYING ══ -->
+  @case ('playing') {
+    <main class="play">
+      <header class="bar">
+        <button class="close" (click)="leave()" aria-label="Leave the round">✕</button>
+        <div class="progress" [class.low]="mode() === 'lightning' && secondsLeft() <= 10"><div [style.width.%]="progress()"></div></div>
+        @if (mode() === 'lightning') { <strong class="clock" [class.low]="secondsLeft() <= 10">{{ secondsLeft() }}s</strong> }
+        <app-sound-toggle />
+      </header>
+
+      <div class="combo-slot" aria-live="polite">
+        @if (combo() >= 3) { @for (n of [combo()]; track n) { <span class="combo pop-in">🔥 {{ n }} in a row!</span> } }
+        @else if (mode() === 'lightning') { <span class="points">{{ score() }} right</span> }
+      </div>
+
+      @if (mode() === 'match') {
+        <h1 class="ask">Match the code with its meaning</h1>
+        <div class="match">
+          <div class="col">
+            @for (t of codes(); track t.id) {
+              <button class="tile mono" [class.on]="chosenCode() === t.id" [class.bad]="miss() && chosenCode() === t.id"
+                      [class.gone]="matched().includes(t.id)" [disabled]="matched().includes(t.id)" (click)="choose('code', t.id)">{{ t.text }}</button>
+            }
+          </div>
+          <div class="col">
+            @for (t of meanings(); track t.id) {
+              <button class="tile" [class.on]="chosenMeaning() === t.id" [class.bad]="miss() && chosenMeaning() === t.id"
+                      [class.gone]="matched().includes(t.id)" [disabled]="matched().includes(t.id)" (click)="choose('meaning', t.id)">{{ t.text }}</button>
+            }
+          </div>
+        </div>
+      } @else {
+        <!-- A new element for each question, so it slides in -->
+        @for (n of [current()]; track n) {
+          <div class="rise">
+            <h1 class="ask">{{ question()?.question }}</h1>
+            <div class="options">
+              @for (opt of question()?.options; track opt; let i = $index) {
+                <button class="tile option" [disabled]="!!picked()" (click)="pick(opt)"
+                        [class.on]="picked() === opt && !verdict()"
+                        [class.good]="verdict()?.correct_option === opt"
+                        [class.bad]="verdict() && picked() === opt && !verdict()!.right">
+                  <kbd>{{ i + 1 }}</kbd> {{ question()['option_' + opt] }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+        @if (mode() === 'practice' && verdict(); as v) {
+          <div class="answer-bar" [class.is-right]="v.right" [class.is-wrong]="!v.right" role="status">
+            <strong>{{ v.right ? '✓ Nicely done!' : '✕ Not quite. The right answer is marked green.' }}</strong>
+            <button class="btn-duo" [class.btn-duo-primary]="v.right" [class.btn-duo-danger]="!v.right" (click)="next()">Continue</button>
+          </div>
+        }
+      }
+    </main>
+  }
+
+  <!-- ══ RESULT ══ -->
+  @case ('done') {
+    <main class="play center">
+      @if (result().passed) { <app-confetti /> }
+      <app-nexa-rive [size]="170" aria-hidden="true"></app-nexa-rive>
+      <h1>
+        @if (result().new_best) { New record: {{ result().correct }}! }
+        @else if (mode() === 'match') { All matched! }
+        @else if (result().passed) { Great practice! }
+        @else { Good try! }
+      </h1>
+      <p>
+        @if (mode() === 'match') { {{ misses() === 0 ? 'Not a single mistake.' : misses() + (misses() === 1 ? ' mistake' : ' mistakes') + ' on the way.' }} }
+        @else { {{ result().correct }} of {{ result().total }} right. @if (mode() === 'lightning') { Best: {{ result().best }}. } }
+        @if (!result().passed) { {{ mode() === 'lightning' ? 'Get 5 right to win a reward.' : 'Get 60% right to win a reward.' }} }
+        @else if (!result().xp_earned) { All rewards for today are collected, this one was for fun. }
+      </p>
+      <app-result-stats [xp]="result().xp_earned" [gems]="result().gems_earned" [heart]="result().heart_earned"
+                        [accuracy]="accuracy()" [seconds]="seconds()" [totalXp]="result().wallet.xp" />
+      <div class="buttons">
+        <button class="btn-duo btn-duo-primary" (click)="start(mode())">Play again</button>
+        <button class="btn-duo btn-duo-outline" (click)="leave()">Other games</button>
+        <a routerLink="/learn" class="btn-duo btn-duo-grey">Back to the path</a>
+      </div>
+    </main>
+  }
+}

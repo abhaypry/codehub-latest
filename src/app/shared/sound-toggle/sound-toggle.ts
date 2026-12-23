@@ -16,7 +16,7 @@ import { Sound } from '../../services/sound';
   styles: `
     .snd { width: 40px; height: 40px; border-radius: 12px; background: var(--bg2); color: var(--text-muted);
            border: 2px solid var(--border); border-bottom-width: 4px; display: grid; place-items: center; flex-shrink: 0; }
-    .snd:hover, .snd[aria-pressed=true] { color: var(--primary); }
+    .snd:hover, .snd[aria-pressed=true] { color: var(--primary-text); }
     .snd:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
     svg { width: 20px; height: 20px; }`
 })

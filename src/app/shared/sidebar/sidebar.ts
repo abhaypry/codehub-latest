@@ -46,6 +46,9 @@ export class Sidebar implements OnInit, AfterViewInit {
   // Get logged-in user from localStorage
   get user() { return this.auth.getUser(); }
 
+  // Profile and the pages that open from it
+  get inProfile() { return ['/profile', '/practice', '/shop'].includes(this.router.url.split(/[?#]/)[0]); }
+
   // Avatar image failed to load
   onAvatarError() { this.avatarError = true; }
 

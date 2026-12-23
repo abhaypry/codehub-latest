@@ -7,10 +7,13 @@ import { Api } from '../../services/api';
 import { Sound } from '../../services/sound';
 import { Confetti } from '../../shared/confetti/confetti';
 import { SoundToggle } from '../../shared/sound-toggle/sound-toggle';
+import { NoHearts } from '../../shared/no-hearts/no-hearts';
+import { ResultStats } from '../../shared/result-stats/result-stats';
+import { buildLine } from '../../utils/build-line';
 import { shuffle } from '../../utils/shuffle';
 import { CHAPTERS_BY_COURSE } from './lesson-content';
 
-export type StepType = 'show' | 'explain' | 'tap' | 'mcq' | 'fill' | 'rule' | 'error_fix' | 'final';
+export type StepType = 'show' | 'explain' | 'tap' | 'mcq' | 'fill' | 'rule' | 'error_fix' | 'build' | 'final';
 
 export interface Opt  { text: string; correct: boolean; }
 export interface Step {
@@ -25,6 +28,7 @@ export interface Step {
   answer?:    string;
   accept?:    string[]; // Other correct answers
   rule?:      string;
+  tiles?:     string[]; // Pieces of the answer, for 'build'
   brokenCode?: string;
   task?:      string;
 }
@@ -49,14 +53,16 @@ export interface Chapter {
  * - Fill: fill-in-the-blank code
  * - Rule: learn coding rule
  * - Error Fix: fix broken code
+ * - Build: put the pieces of a line in order
  * - Final: challenge question
+ * Steps answered wrong come back at the end
  *
  * Hearts deducted for wrong answers
  * XP awarded on completion
  */
 @Component({
   selector: 'app-lesson-learn',
-  imports: [CommonModule, FormsModule, RouterLink, Confetti, SoundToggle],
+  imports: [CommonModule, FormsModule, RouterLink, Confetti, SoundToggle, NoHearts, ResultStats],
   templateUrl: './lesson-learn.html',
   styleUrl:    './lesson-learn.css'
 })
@@ -76,6 +82,18 @@ export class LessonLearn implements OnInit, OnDestroy {
   fillInput = ''; // User's text input
   fillChecked = false; // User clicked "Check"
   fillCorrect = false; // Is user's answer correct?
+
+  // Build the line: positions of the used tiles, in order
+  built: number[] = [];
+
+  // Game score of this lesson
+  combo = 0; // Right answers in a row
+  rightCount = 0;
+  wrongCount = 0;
+  gemsEarned = 0;
+  totalXp = 0;
+  seconds = 0;
+  private startedAt = Date.now();
 
   // Quiz completion
   noHearts = false; // User has 0 hearts → lesson blocked
@@ -128,7 +146,23 @@ export class LessonLearn implements OnInit, OnDestroy {
       : Math.max(0, (this.lessonId - 1) % 10);
     // Mix the options, so the position never gives the answer away
     const steps = chapters[idx].steps.map(s => s.options ? { ...s, options: shuffle(s.options) } : s);
+    // Add a "build the line" step with code this chapter has shown, before the final challenge
+    const line = buildLine(steps.filter(s => s.type === 'show' || s.type === 'explain').map(s => s.code || ''));
+    if (line) this.insertBeforeFinal(steps, { type: 'build', title: 'Build the missing line', ...line });
     this.chapter = { ...chapters[idx], steps };
+    this.startedAt = Date.now();
+  }
+
+  private insertBeforeFinal(steps: Step[], step: Step) {
+    const last = steps.length - 1;
+    steps.splice(steps[last]?.type === 'final' && last > this.stepIndex ? last : steps.length, 0, step);
+  }
+
+  // After a refill: go on where the lesson stopped, or start it
+  resume() {
+    this.noHearts = false;
+    if (this.chapter) this.next();
+    else this.loadChapter();
   }
 
   // ── Getters ────────────────────────────────────────────────────────
@@ -144,17 +178,22 @@ export class LessonLearn implements OnInit, OnDestroy {
     const map: Record<StepType, string> = {
       show: 'LEARN', explain: 'UNDERSTAND', tap: 'TAP THE ANSWER',
       mcq: 'CHOOSE ONE', fill: 'FILL IN THE BLANK', rule: 'RULE',
-      error_fix: 'FIX THE ERROR', final: 'CHALLENGE'
+      error_fix: 'FIX THE ERROR', build: 'BUILD THE CODE', final: 'CHALLENGE'
     };
     return map[this.step.type] || '';
   }
   get isPassive(): boolean {
     return ['show', 'explain', 'rule', 'final'].includes(this.step.type);
   }
+  get praise(): string { return ['Correct!', 'Nicely done!', 'Great job!', 'Awesome!'][this.rightCount % 4]; }
+  get accuracy(): number | null {
+    const total = this.rightCount + this.wrongCount;
+    return total ? Math.round((this.rightCount / total) * 100) : null;
+  }
   get canContinue(): boolean {
     const t = this.step.type;
     if (this.isPassive) return true;
-    if (['tap', 'mcq', 'error_fix'].includes(t)) return this.answered;
+    if (['tap', 'mcq', 'error_fix', 'build'].includes(t)) return this.answered;
     if (t === 'fill') return this.fillChecked;
     return false;
   }
@@ -166,12 +205,56 @@ export class LessonLearn implements OnInit, OnDestroy {
     this.answered    = true;
     this.isCorrect   = !!this.step.options?.[i]?.correct;
 
-    this.sound.play(this.isCorrect ? 'correct' : 'wrong');
+    this.scoreAnswer(this.isCorrect);
     if (!this.isCorrect) {
       this.shakingIdx = i;
       setTimeout(() => { this.shakingIdx = null; this.refresh(); }, 500);
+      this.repeatLater();
+    }
+  }
+
+  // Sound, combo and hearts for one answer
+  private scoreAnswer(right: boolean) {
+    if (right) {
+      this.rightCount++;
+      this.combo++;
+      this.sound.play(this.combo % 3 === 0 ? 'combo' : 'correct');
+    } else {
+      this.wrongCount++;
+      this.combo = 0;
+      this.sound.play('wrong');
       this.loseHeart();
     }
+  }
+
+  // A question answered wrong comes back once the others are done
+  private repeatLater() {
+    const s = this.step;
+    this.insertBeforeFinal(this.chapter!.steps, {
+      ...s, ...(s.options && { options: shuffle(s.options) }), ...(s.tiles && { tiles: shuffle(s.tiles) })
+    });
+  }
+
+  // ── Build the line ────────────────────────────────────────────────
+  addTile(i: number) {
+    if (this.answered || this.built.includes(i)) return;
+    this.built = [...this.built, i];
+    this.sound.play('tap');
+  }
+
+  removeTile(i: number) {
+    if (this.answered) return;
+    this.built = this.built.filter(b => b !== i);
+    this.sound.play('tap');
+  }
+
+  checkBuild() {
+    if (this.answered || this.built.length !== this.step.tiles!.length) return;
+    this.answered = true;
+    const clean = (s: string) => s.replace(/\s+/g, '');
+    this.isCorrect = clean(this.built.map(i => this.step.tiles![i]).join('')) === clean(this.step.answer!);
+    this.scoreAnswer(this.isCorrect);
+    if (!this.isCorrect) this.repeatLater();
   }
 
   optClass(i: number): string {
@@ -197,8 +280,7 @@ export class LessonLearn implements OnInit, OnDestroy {
     // Code is case-sensitive; spaces and the kind of quotes do not matter
     const clean = (s: string) => s.replace(/\s+/g, '').replace(/['‘’“”]/g, '"');
     this.fillCorrect = [this.step.answer || '', ...(this.step.accept || [])].some(a => clean(a) === clean(this.fillInput));
-    this.sound.play(this.fillCorrect ? 'correct' : 'wrong');
-    if (!this.fillCorrect) this.loseHeart();
+    this.scoreAnswer(this.fillCorrect);
   }
 
   retryFill() {
@@ -216,6 +298,7 @@ export class LessonLearn implements OnInit, OnDestroy {
     } else {
       this.stepIndex++;
       this.answered    = false;
+      this.built       = [];
       this.selectedIdx = null;
       this.isCorrect   = false;
       this.fillInput   = '';
@@ -227,6 +310,7 @@ export class LessonLearn implements OnInit, OnDestroy {
   completeLesson() {
     const userId = this.auth.getUser()?.id;
     if (!userId || this.saving) return;
+    if (!this.finished) this.seconds = Math.round((Date.now() - this.startedAt) / 1000);
     this.finished   = true;
     this.saving     = true;
     this.saveFailed = false;
@@ -236,7 +320,9 @@ export class LessonLearn implements OnInit, OnDestroy {
         this.saving = false;
         if (res.success) {
           this.xpEarned = res.xp_earned;
-          this.auth.updateXP(res.total_xp);
+          this.gemsEarned = res.gems_earned || 0;
+          this.totalXp = res.total_xp;
+          this.auth.patchUser({ ...res.wallet, xp: res.total_xp });
           this.markLessonDone(userId);
           this.sound.play('complete');
         } else {

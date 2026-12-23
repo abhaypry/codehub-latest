@@ -70,6 +70,35 @@ describe('LessonLearn', () => {
     expect([' float ', 'double', 'Float', 'int'].map(check)).toEqual([true, true, false, false]);
   });
 
+  it('brings a wrong answer back before the end', () => {
+    login({ hearts: 5 });
+    api.deductHearts.mockReturnValue(of({ success: true, hearts: 4 }));
+    const page = TestBed.createComponent(LessonLearn).componentInstance;
+    page.ngOnInit();
+    const before = page.chapter!.steps.length;
+    page.stepIndex = page.chapter!.steps.findIndex(s => s.options);
+    const question = page.step.question;
+    page.select(page.step.options!.findIndex(o => !o.correct));
+    const steps = page.chapter!.steps;
+    expect(steps.length).toBe(before + 1);
+    expect(steps.at(-1)!.type).toBe('final');
+    expect(steps.at(-2)!.question).toBe(question);
+  });
+
+  it('checks the order of the pieces in a build step', () => {
+    login({ hearts: 5 });
+    const page = TestBed.createComponent(LessonLearn).componentInstance;
+    page.ngOnInit();
+    page.chapter = { ...page.chapter!, steps: [{ type: 'build', answer: 'int x = 5;', tiles: ['5', 'int', ';', '=', 'x'] }, { type: 'final' }] };
+    page.stepIndex = 0;
+    page.checkBuild(); // not all pieces used yet
+    expect(page.answered).toBe(false);
+    [1, 4, 3, 0, 2].forEach(i => page.addTile(i));
+    page.checkBuild();
+    expect(page.isCorrect).toBe(true);
+    expect(page.combo).toBe(1);
+  });
+
   // Regression: the quizzes follow the database titles, the chapters did not
   it('teaches the topic of the lesson in every course', () => {
     const topics = [/output/i, /structure/i, /variable/i, /type/i, /input|scanner/i, /operator/i, /if/i, /loop/i, /array/i, /function|method/i];

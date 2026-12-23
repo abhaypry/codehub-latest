@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Api } from '../../services/api';
 import { Sidebar } from '../../shared/sidebar/sidebar';
@@ -30,7 +31,7 @@ const BANNERS      = [
  */
 @Component({
   selector: 'app-profile',
-  imports: [CommonModule, FormsModule, Sidebar, SoundToggle],
+  imports: [CommonModule, FormsModule, RouterLink, Sidebar, SoundToggle],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })

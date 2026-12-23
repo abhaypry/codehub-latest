@@ -23,11 +23,12 @@
     </a>
 
     <a routerLink="/courses" routerLinkActive="nav-active" class="nav-link">
-      <span class="nav-icon"><img src="assets/icons/courses.svg" alt="" class="nav-svg-icon" /></span>
+      <span class="nav-icon"><img src="assets/icons/shop.svg" alt="" class="nav-svg-icon" /></span>
       <span class="nav-label">COURSES</span>
     </a>
 
-    <a routerLink="/profile" routerLinkActive="nav-active" class="nav-link">
+    <!-- Practice and Shop open from the profile page, so they light up this button too -->
+    <a routerLink="/profile" class="nav-link" [class.nav-active]="inProfile">
       <span class="nav-icon">
         @if (user?.avatar && !avatarError) {
           <img [src]="avatarBase + user.avatar" class="sidebar-av-img" alt=""

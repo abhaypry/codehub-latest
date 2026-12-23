@@ -3,6 +3,7 @@ import { provideRouter, withViewTransitions } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
+import { pageTransition } from './utils/page-transition';
 import { authInterceptor } from './interceptors/auth-interceptor';
 
 /**
@@ -15,7 +16,7 @@ import { authInterceptor } from './interceptors/auth-interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(), // Catch JS errors
-    provideRouter(routes, withViewTransitions({ skipInitialTransition: true })), // Routing, with a fade between pages
+    provideRouter(routes, withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: pageTransition })), // Routing, with animated page changes
     provideHttpClient(withInterceptors([authInterceptor])) // HTTP requests + login token
   ]
 };

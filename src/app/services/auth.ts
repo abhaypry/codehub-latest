@@ -76,6 +76,12 @@ export class Auth {
     this.setUser(user);
   }
 
+  /** Save new values (XP, gems, hearts...) without touching the rest of the user */
+  patchUser(values: Record<string, unknown>): void {
+    const user = this.getUser();
+    if (user) this.setUser({ ...user, ...values });
+  }
+
   // ====== HEARTS SYSTEM (Lives) ======
 
   /**

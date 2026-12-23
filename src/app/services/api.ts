@@ -250,6 +250,35 @@ export class Api {
     return this.http.post(`${this.base}/follow_user.php`, { follower_id: followerId, following_id: followingId, action });
   }
 
+  // ====== GAME: GEMS, SHOP, CHESTS AND PRACTICE ======
+
+  /** Check one answer while playing; the server still grades the whole quiz or round at the end */
+  checkAnswer(questionId: number, answer: string): Observable<any> {
+    return this.http.post(`${this.base}/check_answer.php`, { question_id: questionId, answer });
+  }
+
+  getShop(): Observable<any> {
+    return this.http.get(`${this.base}/shop.php`);
+  }
+
+  buy(item: string): Observable<any> {
+    return this.http.post(`${this.base}/shop.php`, { item });
+  }
+
+  /** Open a chest on the learning path, once per account */
+  openChest(courseId: number, afterLesson: number): Observable<any> {
+    return this.http.post(`${this.base}/open_chest.php`, { course_id: courseId, after_lesson: afterLesson });
+  }
+
+  /** Rewarded rounds left today and the best lightning score; with a mode: the questions or pairs of a new round */
+  getPractice(mode?: 'practice' | 'lightning' | 'match'): Observable<any> {
+    return this.http.get(`${this.base}/practice.php${mode ? '?mode=' + mode : ''}`);
+  }
+
+  finishPractice(mode: string, answers: Record<string, string>): Observable<any> {
+    return this.http.post(`${this.base}/practice.php`, { mode, answers });
+  }
+
   // ====== SPECIAL/TRIAL MODE ======
 
   /**

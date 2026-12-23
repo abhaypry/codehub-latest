@@ -9,7 +9,7 @@
         <div class="quests-header page-hero hero-photo" style="--photo: url(/assets/photos/quests.webp)">
           <div>
             <h1 class="page-title">Daily Quests</h1>
-            <p class="page-sub">Resets every day · Earn bonus XP</p>
+            <p class="page-sub">Resets every day · Earn bonus XP and gems</p>
           </div>
           <div class="reset-timer">⏰ Resets in {{ timerDisplay }}</div>
         </div>
@@ -33,6 +33,8 @@
 
             <div class="quest-right">
               <div class="xp-badge">+{{ q.xp }} XP</div>
+              @if (q.gems) { <div class="gem-badge"><img src="assets/icons/diamond icon.svg" alt="gems"> +{{ q.gems }}</div> }
+              @if (claimedId === q.id) { <div class="float-up" aria-hidden="true">+{{ q.xp }} XP</div> }
               @if (status(q) === 'claim') {
                 <button class="btn-claim" (click)="claim(q)">CLAIM</button>
               } @else if (status(q) === 'done') {
@@ -71,7 +73,7 @@
             </div>
             <span class="weekly-count">{{ weeklyQuest.progress }}/{{ weeklyQuest.goal }} days</span>
           </div>
-          <div class="weekly-reward">🎁 Reward: +{{ weeklyQuest.xp }} XP</div>
+          <div class="weekly-reward">🎁 Reward: +{{ weeklyQuest.xp }} XP @if (weeklyQuest.gems) { and {{ weeklyQuest.gems }} gems }</div>
           @if (status(weeklyQuest) === 'claim') {
             <button class="btn-claim weekly-claim" (click)="claim(weeklyQuest)">CLAIM</button>
           } @else if (status(weeklyQuest) === 'done') {

@@ -29,7 +29,7 @@
 .bronze-av { background: #c87941; border-color: #a0622e; }
 
 .pod-name { font-size: 14px; font-weight: 800; }
-.pod-xp   { font-size: 13px; color: var(--primary); font-weight: 700; }
+.pod-xp   { font-size: 13px; color: var(--primary-text); font-weight: 700; }
 
 .pod-base {
   display: flex;
@@ -66,7 +66,7 @@
   box-shadow: 0 0 0 1px var(--primary), 0 4px 20px rgba(4,232,141,0.15);
 }
 .lb-row.is-you .lb-avatar { background: #ffc800; border-color: #e6b400; }
-.lb-row.is-you .lb-name { color: var(--primary); }
+.lb-row.is-you .lb-name { color: var(--primary-text); }
 
 .lb-av-img  { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 .pod-av-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
@@ -91,8 +91,8 @@
 .lb-name { font-weight: 800; font-size: 16px; }
 .you-tag { background: var(--primary); color: #0a1a14; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 50px; }
 .lb-stats { display: flex; gap: 16px; align-items: center; }
-.lb-streak { color: var(--warning); font-size: 15px; font-weight: 700; }
-.lb-xp { color: var(--primary); font-weight: 800; font-size: 16px; }
+.lb-streak { color: var(--warning-text); font-size: 15px; font-weight: 700; }
+.lb-xp { color: var(--primary-text); font-weight: 800; font-size: 16px; }
 
 @media (max-width: 600px) {
   .page { padding: 0 0 40px; }

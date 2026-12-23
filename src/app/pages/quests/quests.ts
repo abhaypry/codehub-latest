@@ -11,6 +11,7 @@ interface Quest {
   title: string;
   desc: string;
   xp: number;
+  gems?: number;
   progress: number;
   goal: number;
   claimed: boolean;
@@ -129,6 +130,8 @@ export class Quests implements OnInit, OnDestroy {
     this.auth.setCache(this.todayKey, { daily: this.dailyQuests, weekly: this.weeklyQuest });
   }
 
+  claimedId = 0; // Shows the reward flying up from this quest
+
   claim(quest: Quest) {
     if (quest.claimed || quest.progress < quest.goal) return;
     this.setQuestClaimed(quest.id, true);
@@ -137,8 +140,9 @@ export class Quests implements OnInit, OnDestroy {
       next: (res: any) => {
         if (res.success) {
           this.sound.play('coin');
+          this.claimedId = quest.id;
           const stored = this.auth.getUser();
-          if (stored) this.auth.setUser({ ...stored, xp: res.total_xp });
+          if (stored) this.auth.setUser({ ...stored, ...res.wallet, xp: res.total_xp });
           this.user = this.auth.getUser();
           this.auth.setCache(this.todayKey, { daily: this.dailyQuests, weekly: this.weeklyQuest });
         } else {

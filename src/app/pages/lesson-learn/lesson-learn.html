@@ -2,12 +2,7 @@
 
   <!-- ── No hearts ───────────────────────────────────────── -->
   @if (noHearts) {
-    <div class="no-hearts-screen">
-      <div class="nh-icon">💔</div>
-      <h2>You're out of hearts!</h2>
-      <p>Your hearts refill tomorrow. Come back then!</p>
-      <a routerLink="/learn" class="btn-duo btn-duo-primary">Back to Dashboard</a>
-    </div>
+    <app-no-hearts (refilled)="resume()" />
 
   <!-- ── Finished ──────────────────────────────────────── -->
   } @else if (finished) {
@@ -26,11 +21,11 @@
       } @else {
         <app-confetti />
         @if (xpEarned > 0) {
-          <div class="result-xp">+{{ xpEarned }} XP ⚡</div>
           <p class="result-sub">Now test what you learned!</p>
         } @else {
           <p class="result-sub">Good practice! XP is earned the first time only.</p>
         }
+        <app-result-stats [xp]="xpEarned" [gems]="gemsEarned" [accuracy]="accuracy" [seconds]="seconds" [totalXp]="totalXp" />
         <div class="result-btns">
           <a [routerLink]="['/lessons', lessonId, 'quiz']" class="btn-duo btn-duo-primary">Take the quiz</a>
           <a routerLink="/learn" class="btn-duo btn-duo-outline">Continue</a>
@@ -89,7 +84,9 @@
     <div class="step-area">
 
       <!-- Step type label -->
-      <p class="step-type-label">{{ stepLabel }}</p>
+      <p class="step-type-label">{{ stepLabel }}
+        @if (combo >= 2) { @for (n of [combo]; track n) { <span class="combo pop-in">🔥 {{ n }} in a row!</span> } }
+      </p>
 
       <!-- ══ SHOW ══════════════════════════════════════════════ -->
       @if (step.type === 'show') {
@@ -230,6 +227,27 @@
         </div>
       }
 
+      <!-- ══ BUILD ══════════════════════════════════════════════ -->
+      @if (step.type === 'build') {
+        <div class="step-build">
+          <h2 class="step-heading">{{ step.title }}</h2>
+          <pre class="code-block">{{ step.code }}</pre>
+          <div class="build-line" [class.build-ok]="answered && isCorrect" [class.build-err]="answered && !isCorrect" aria-label="Your line">
+            @for (i of built; track i) {
+              <button class="build-tile pop-in" [disabled]="answered" (click)="removeTile(i)">{{ step.tiles![i] }}</button>
+            } @empty { <span class="build-hint">Tap the pieces in the right order</span> }
+          </div>
+          <div class="build-bank">
+            @for (t of step.tiles; track $index; let i = $index) {
+              <button class="build-tile" [class.used]="built.includes(i)" [disabled]="answered || built.includes(i)" (click)="addTile(i)">{{ t }}</button>
+            }
+          </div>
+          @if (!answered) {
+            <button class="btn-duo btn-duo-primary build-check" [disabled]="built.length !== step.tiles!.length" (click)="checkBuild()">Check</button>
+          }
+        </div>
+      }
+
       <!-- ══ FINAL ══════════════════════════════════════════════ -->
       @if (step.type === 'final') {
         <div class="step-final">
@@ -248,19 +266,21 @@
         <div class="fb-content">
           <span class="fb-icon">{{ isCorrect ? '✅' : '❌' }}</span>
           <div>
-            <div class="fb-title">{{ isCorrect ? 'Correct!' : 'Wrong answer' }}</div>
+            <div class="fb-title">{{ isCorrect ? praise : 'Not quite' }}</div>
             @if (!isCorrect) {
               <div class="fb-hint">
                 Correct: <strong>
                   @for (opt of step.options; track $index) {
                     @if (opt.correct) { {{ opt.text }} }
                   }
+                  @if (step.type === 'build') { {{ step.answer }} }
                 </strong>
+                <br>You will see this one again.
               </div>
             }
           </div>
         </div>
-        <button class="btn-duo btn-duo-primary" (click)="next()">
+        <button class="btn-duo" [class.btn-duo-primary]="isCorrect" [class.btn-duo-danger]="!isCorrect" (click)="next()">
           {{ isLast ? 'Finish' : 'Continue' }}
         </button>
       </div>
