@@ -1,8 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { Api } from '../../services/api';
 import { Auth } from '../../services/auth';
+import { courseBanner } from '../../utils/course-photos';
+import { getCourseIconUrl } from '../../utils/course-icons';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 
 /**
@@ -23,6 +25,10 @@ export class Lessons implements OnInit {
   error = signal(''); // Message shown when loading fails
   courseId = 1; // Which course we're viewing (from URL param)
   lessons = signal<any[]>([]); // List of lessons in this course
+  course = signal<any>(null); // Name, color and description, shown on top
+  done = computed(() => this.lessons().filter(l => l.done).length);
+  readonly banner = courseBanner;
+  readonly icon = getCourseIconUrl;
 
   constructor(private route: ActivatedRoute, private api: Api, private auth: Auth) {}
 
@@ -34,7 +40,15 @@ export class Lessons implements OnInit {
    */
   ngOnInit() {
     this.courseId = +this.route.snapshot.paramMap.get('id')! || 1;
+    this.loadCourse();
     this.loadLessons();
+  }
+
+  // Only decoration: without it the list still works
+  private loadCourse() {
+    const pick = (list: any[]) => this.course.set((list || []).find(c => Number(c.id) === this.courseId) ?? null);
+    pick(this.auth.getCache('courses'));
+    if (!this.course()) this.api.getCourses().subscribe({ next: (res: any) => pick(res.courses), error: () => {} });
   }
 
   // Fetch lessons from backend for current course

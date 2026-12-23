@@ -31,6 +31,7 @@
   <!-- Result screen -->
   } @else if (finished()) {
     <div class="result-screen">
+      @if (quizResult().passed) { <app-confetti /> }
       <div class="result-emoji">
         @if (quizResult().correct === quizResult().total) { 🏆 }
         @else if (quizResult().passed) { 🎉 }
@@ -39,12 +40,27 @@
       <h2>{{ quizResult().passed ? 'Lesson Complete!' : 'Keep Practising!' }}</h2>
       <div class="result-score">{{ quizResult().correct }} / {{ quizResult().total }} correct</div>
       @if (quizResult().passed) {
-        <div class="result-xp">+{{ quizResult().xpEarned }} XP ⚡</div>
+        @if (quizResult().xpEarned > 0) {
+          <div class="result-xp">+{{ quizResult().xpEarned }} XP ⚡</div>
+        } @else {
+          <div class="result-score">You already earned the XP for this lesson.</div>
+        }
       } @else {
-        <div class="result-fail">Score too low — try again!</div>
+        <div class="result-fail">You need 70% to pass. A failed quiz costs one heart.</div>
+      }
+      @if (review().length) {
+        <ul class="review">
+          @for (r of review(); track $index) {
+            <li class="rise" [style.--i]="$index" [class.right]="r.right">
+              <span class="review-mark">{{ r.right ? '✓' : '✕' }}</span>
+              <span><strong>{{ r.question }}</strong><br>Your answer: {{ r.answer }}</span>
+            </li>
+          }
+        </ul>
       }
       <div class="result-btns">
-        <a routerLink="/learn" class="btn-duo btn-duo-primary">Continue</a>
+        @if (!quizResult().passed) { <button class="btn-duo btn-duo-primary" (click)="restart()">Try again</button> }
+        <a routerLink="/learn" class="btn-duo" [class.btn-duo-primary]="quizResult().passed" [class.btn-duo-outline]="!quizResult().passed">Continue</a>
         <a routerLink="/courses" class="btn-duo btn-duo-outline">All Courses</a>
       </div>
     </div>
@@ -66,29 +82,30 @@
           <span class="qheart" [class.empty]="!full"><img src="assets/icons/heart icon.svg" alt="" class="qheart-icon" /></span>
         }
       </div>
+      <app-sound-toggle />
     </div>
 
-    <!-- Question -->
-    <div class="question-area">
+    <!-- Question (a new element each time, so it slides in) -->
+    @for (n of [current]; track n) {
+    <div class="question-area rise">
       <p class="q-label">Question {{ current + 1 }} of {{ questions().length }}</p>
       <h3 class="q-text">{{ question?.question }}</h3>
 
       <!-- Options -->
       <div class="options-grid">
-        @for (opt of ['a','b','c','d']; track opt) {
-          @if (question?.['option_' + opt]) {
-            <button
-              class="option-btn"
-              [class.opt-selected]="selected === opt"
-              [disabled]="answered"
-              (click)="select(opt)">
-              <span class="opt-letter">{{ opt | uppercase }}</span>
-              <span class="opt-text">{{ question['option_' + opt] }}</span>
-            </button>
-          }
+        @for (opt of question?.options; track opt; let i = $index) {
+          <button
+            class="option-btn"
+            [class.opt-selected]="selected === opt"
+            [disabled]="answered"
+            (click)="select(opt)">
+            <span class="opt-letter">{{ 'ABCD'[i] }}</span>
+            <span class="opt-text">{{ question['option_' + opt] }}</span>
+          </button>
         }
       </div>
     </div>
+    }
 
     <!-- Feedback bar -->
     @if (answered) {

@@ -63,7 +63,7 @@
             <h2 class="section-title">statistics</h2>
             <div class="stats-grid">
 
-              <div class="stat-card">
+              <div class="stat-card rise">
                 <span class="sc-icon"><img src="assets/icons/steak icon.svg" class="sc-svg" alt="streak"></span>
                 <div>
                   <div class="sc-val">{{ profile.streak }}</div>
@@ -71,7 +71,7 @@
                 </div>
               </div>
 
-              <div class="stat-card">
+              <div class="stat-card rise">
                 <span class="sc-icon bolt"><img src="assets/icons/energy icon.svg" class="sc-svg" alt="xp"></span>
                 <div>
                   <div class="sc-val">{{ profile.xp }}</div>
@@ -79,19 +79,19 @@
                 </div>
               </div>
 
-              <div class="stat-card">
+              <div class="stat-card rise">
                 <span class="sc-icon"><img src="assets/icons/diamond icon.svg" class="sc-svg" alt="league"></span>
                 <div>
-                  <div class="sc-val">Sapphire <span class="streak-tag">{{ profile.streak }} STREAK</span></div>
+                  <div class="sc-val">{{ league }}</div>
                   <div class="sc-lbl">The current league</div>
                 </div>
               </div>
 
-              <div class="stat-card">
+              <div class="stat-card rise">
                 <span class="sc-icon"><img src="assets/icons/leaderboard icon.svg" class="sc-svg" alt="rank"></span>
                 <div>
-                  <div class="sc-val">{{ profile.rank ?? '—' }}</div>
-                  <div class="sc-lbl">Be included in the top 5</div>
+                  <div class="sc-val">{{ profile.rank ? '#' + profile.rank : '—' }}</div>
+                  <div class="sc-lbl">Leaderboard rank</div>
                 </div>
               </div>
 
@@ -106,7 +106,7 @@
             </div>
             <div class="ach-row">
               @for (a of previewAchievements; track a.label) {
-                <div class="ach-item" [class.locked]="!a.unlocked">
+                <div class="ach-item pop-in" [style.--i]="$index" [class.locked]="!a.unlocked">
                   <div class="ach-icon"><img [src]="a.icon" class="ach-icon-img" alt=""></div>
                   <div class="ach-lbl">{{ a.label }}</div>
                 </div>
@@ -147,6 +147,7 @@
                   </span>
                 </button>
                 <span class="tt-label" [class.tt-active]="theme.current !== 'light'">Dark</span>
+                <app-sound-toggle />
               </div>
             </div>
           </div>
@@ -167,7 +168,7 @@
           @if (activeTab === 'following') {
             @if (following.length === 0) {
               <div class="social-card">
-                <div class="social-illustration"><img src="https://cdn-icons-png.flaticon.com/512/5189/5189306.png" class="social-3d-icon" alt="friends"></div>
+                <div class="social-illustration"><img src="assets/icons/friends.svg" class="social-3d-icon" alt="friends"></div>
                 <p class="social-msg">You're not following anyone yet. Find friends below!</p>
               </div>
             } @else {
@@ -204,7 +205,7 @@
           @if (activeTab === 'followers') {
             @if (followers.length === 0) {
               <div class="social-card">
-                <div class="social-illustration"><img src="https://cdn-icons-png.flaticon.com/512/10740/10740577.png" class="social-3d-icon" alt="invite"></div>
+                <div class="social-illustration"><img src="assets/icons/invite.svg" class="social-3d-icon" alt="invite"></div>
                 <p class="social-msg">No followers yet. Share your profile and invite friends!</p>
               </div>
             } @else {
@@ -240,12 +241,12 @@
           <div class="friends-section">
             <h3 class="friends-title">Make friends</h3>
             <div class="friend-row" (click)="openFindFriend()">
-              <div class="friend-icon"><img src="https://cdn-icons-png.flaticon.com/512/10473/10473538.png" class="friend-3d-icon" alt="find"></div>
+              <div class="friend-icon"><img src="assets/icons/search.svg" class="friend-3d-icon" alt="find"></div>
               <span class="friend-label">Find a friend</span>
               <span class="friend-arrow">›</span>
             </div>
             <div class="friend-row" (click)="openInvite()">
-              <div class="friend-icon"><img src="https://cdn-icons-png.flaticon.com/512/10740/10740577.png" class="friend-3d-icon" alt="invite"></div>
+              <div class="friend-icon"><img src="assets/icons/invite.svg" class="friend-3d-icon" alt="invite"></div>
               <span class="friend-label">Invite friends</span>
               <span class="friend-arrow">›</span>
             </div>
@@ -279,12 +280,12 @@
 
           <div class="banner-grid">
             @for (bn of banners; track bn) {
-              <div class="bn-option" [class.selected]="selectedBanner === bn" (click)="selectBanner(bn)">
-                <img [src]="'/assets/' + bn" [alt]="bn" class="bn-img" />
+              <button type="button" class="bn-option pop-in" [style.--i]="$index" [class.selected]="selectedBanner === bn" (click)="selectBanner(bn)">
+                <img [src]="'/assets/' + bn" [alt]="'Banner ' + ($index + 1)" class="bn-img" loading="lazy" />
                 @if (selectedBanner === bn) {
                   <div class="bn-check">✓</div>
                 }
-              </div>
+              </button>
             }
           </div>
 
@@ -610,7 +611,7 @@
               (input)="runSearch()"
               (keydown.enter)="searchNow()"
             />
-            <button class="search-icon-btn" (click)="searchNow()" title="Search"><img src="https://cdn-icons-png.flaticon.com/512/10473/10473538.png" style="width:20px;height:20px;object-fit:contain;vertical-align:middle" alt="search"></button>
+            <button class="search-icon-btn" (click)="searchNow()" title="Search"><img src="assets/icons/search.svg" style="width:20px;height:20px;object-fit:contain;vertical-align:middle" alt="search"></button>
           </div>
 
           <div class="find-results">

@@ -20,7 +20,16 @@
           </div>
         }
       </div>
-      <p class="choose-note">More courses coming soon</p>
+      @if (loading) { <p class="choose-note">Loading courses...</p> }
+      @else if (loadError) {
+        <div class="page-status" role="alert">
+          <p>Cannot reach the server. Please try again.</p>
+          <button class="btn-duo btn-duo-primary" (click)="loadCourses()">Try again</button>
+        </div>
+      }
+      @else if (courses.length === 0) { <p class="choose-note">You already have every course. More coming soon!</p> }
+      @else { <p class="choose-note">More courses coming soon</p> }
+      @if (adding && enrollmentError) { <p class="page-status" role="alert">{{ enrollmentError }}</p> }
     </div>
   }
 
@@ -129,7 +138,7 @@
     <div class="onboard-footer">
       <button class="btn-back" (click)="back()">BACK</button>
       @if (step === 1) {
-        <button class="btn-duo btn-duo-primary btn-action" [disabled]="selectedIds.size === 0"   (click)="goNext()">NEXT</button>
+        <button class="btn-duo btn-duo-primary btn-action" [disabled]="selectedIds.size === 0"   (click)="goNext()">{{ adding ? 'ADD' : 'NEXT' }}</button>
       } @else if (step === 4) {
         <button class="btn-duo btn-duo-primary btn-action" [disabled]="selectedLevel === null" (click)="goNext()">CONTINUE</button>
       } @else if (step === 5) {

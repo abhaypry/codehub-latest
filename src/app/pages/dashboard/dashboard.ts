@@ -5,6 +5,7 @@ import { Auth } from '../../services/auth';
 import { Api } from '../../services/api';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { getCourseIconUrl } from '../../utils/course-icons';
+import { courseBanner } from '../../utils/course-photos';
 
 /**
  * Dashboard / Learn Page Component
@@ -27,6 +28,8 @@ export class Dashboard implements OnInit {
 
   // State flags
   noCoursesEnrolled = false; // No enrolled courses → show "Enroll" button
+  coursesError = false; // Courses could not be loaded and none are cached
+  readonly banner = courseBanner;
   coursesLoading = true; // Loading enrolled courses list
   lessonsLoading = true; // Loading lessons for selected course
   private userPickedCourse = false; // User manually selected a course tab
@@ -60,6 +63,7 @@ export class Dashboard implements OnInit {
    */
   ngOnInit() {
     this.user = this.auth.getUser();
+    this.dailyXpGoal = this.auth.getCache('daily_goal_' + this.user?.id) || 20;
     this.showTrial();
 
     // Restore saved theme immediately (no flicker on page change)
@@ -74,9 +78,10 @@ export class Dashboard implements OnInit {
       this.auth.setCache('preferred_course_' + this.user?.id, null);
       this.selectedCourse = {
         ...preferredCourse,
+        id: Number(preferredCourse.id),
         colorDark: preferredCourse.colorDark || this.getDarkColor(preferredCourse.color)
       };
-      this.preferredCourseId = preferredCourse.id;
+      this.preferredCourseId = this.selectedCourse.id;
       this.applyThemeColor(this.selectedCourse);
       this.loadCourseLessons(this.selectedCourse.id);
     }
@@ -84,10 +89,10 @@ export class Dashboard implements OnInit {
     // Show cached courses immediately (banner + tabs always ready)
     const cached = this.auth.getCache('dashboard_' + this.user?.id);
     if (cached?.courses?.length > 0) {
-      this.courses = cached.courses;
+      this.courses = cached.courses.map((c: any) => ({ ...c, id: Number(c.id) }));
       this.coursesLoading = false;
       if (!this.selectedCourse) {
-        const c = this.pickDefaultCourse(cached.courses);
+        const c = this.pickDefaultCourse(this.courses);
         this.selectedCourse = { ...c, colorDark: c.colorDark || this.getDarkColor(c.color) };
         this.applyThemeColor(this.selectedCourse);
         this.loadCourseLessons(this.selectedCourse.id);
@@ -107,12 +112,19 @@ export class Dashboard implements OnInit {
       error: () => {}
     });
 
-    // Fetch fresh enrolled courses from DB
+    this.loadCourses();
+  }
+
+  // Fetch fresh enrolled courses from DB
+  loadCourses() {
+    this.coursesError = false;
+    this.coursesLoading = this.courses.length === 0;
     this.api.getUserCourses(this.user?.id || 0).subscribe({
       next: (res: any) => {
         if (res.success) {
           const freshCourses = (res.courses || []).map((c: any) => ({
             ...c,
+            id: Number(c.id),
             colorDark: c.colorDark || this.getDarkColor(c.color)
           }));
 
@@ -149,12 +161,15 @@ export class Dashboard implements OnInit {
             this.noCoursesEnrolled = true;
             this.auth.setCache('dashboard_' + this.user?.id, null);
           }
-          this.cdr.detectChanges();
+        } else {
+          this.coursesLoading = false;
+          this.coursesError = this.courses.length === 0;
         }
+        this.cdr.detectChanges();
       },
       error: () => {
         this.coursesLoading = false;
-        if (!cached?.courses?.length) this.noCoursesEnrolled = true;
+        this.coursesError = this.courses.length === 0;
         this.cdr.detectChanges();
       }
     });
@@ -212,7 +227,7 @@ export class Dashboard implements OnInit {
   }
 
   private pickDefaultCourse(courses: any[]): any {
-    const lastId = this.auth.getCache('last_course_' + this.user?.id);
+    const lastId = Number(this.auth.getCache('last_course_' + this.user?.id));
     if (lastId) {
       const found = courses.find(c => c.id === lastId);
       if (found) return found;
@@ -293,8 +308,11 @@ export class Dashboard implements OnInit {
   get leaderboardProgress()  { return Math.min((this.lessonsCompleted / 10) * 100, 100); }
   get leaderboardNeeded()    { return Math.max(10 - this.lessonsCompleted, 0); }
 
-  // Daily XP goal (the server counts today's XP)
-  readonly dailyXpGoal  = 20;
+  // Every lesson of this course is done
+  get courseComplete() { return this.pathNodes.length > 0 && this.lessonsCompleted === this.pathNodes.length; }
+
+  // Daily XP goal chosen during onboarding (the server counts today's XP)
+  dailyXpGoal = 20;
   get dailyXp()         { return Math.min(Number(this.user?.xp_today) || 0, this.dailyXpGoal); }
   get dailyXpProgress() { return (this.dailyXp / this.dailyXpGoal) * 100; }
 

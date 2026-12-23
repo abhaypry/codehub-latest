@@ -80,6 +80,15 @@ src/app/
 └── shared/         Navbar, sidebar, animated mascot
 ```
 
+## Credits
+
+Photos come from [Unsplash](https://unsplash.com/license) and are bundled as small WebP files.
+
+- `src/assets/photos`: [C](https://images.unsplash.com/photo-1518770660439-4636190af475) [C++](https://images.unsplash.com/photo-1511512578047-dfb367046420) [Java](https://images.unsplash.com/photo-1447933601403-0c6688de566e) [C#](https://images.unsplash.com/photo-1517694712202-14dd9538aa97) [courses](https://images.unsplash.com/photo-1522202176988-66273c2fd55f) [quests](https://images.unsplash.com/photo-1550745165-9bc0b252726f) [leaderboard](https://images.unsplash.com/photo-1531482615713-2afd69097998)
+- `src/assets/banners`: [4](https://images.unsplash.com/photo-1519681393784-d120267933ba) [5](https://images.unsplash.com/photo-1419242902214-272b3f66ee7a) [6](https://images.unsplash.com/photo-1451187580459-43490279c0fa) [7](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b) [8](https://images.unsplash.com/photo-1506744038136-46273834b3fb) [9](https://images.unsplash.com/photo-1507525428034-b723cf961d3e) [10](https://images.unsplash.com/photo-1448375240586-882707db888b) [11](https://images.unsplash.com/photo-1477959858617-67f85cf4f1df) [12](https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d) [13](https://images.unsplash.com/photo-1550684848-fac1c5b4e853)
+
+Sound effects are generated in the browser with the Web Audio API (`src/app/services/sound.ts`).
+
 ## Author
 
 Built by **Abhay Prajapati** as a final-year B.Tech project.

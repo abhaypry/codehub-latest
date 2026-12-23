@@ -1,4 +1,5 @@
 import { Chapter } from './lesson-learn';
+import { CPP_BASICS, CSHARP_BASICS, JAVA_BASICS } from './lesson-content-basics';
 
 // ── C PROGRAMMING (course_id = 1) ────────────────────────────────────────────
 export const C_CHAPTERS: Chapter[] = [
@@ -130,7 +131,7 @@ export const C_CHAPTERS: Chapter[] = [
                   { text: 'Wrong variable name',      correct: false },
                   { text: 'Missing semicolon',        correct: false }] },
       { type: 'fill', title: 'Fill the correct type',
-        blank: '___ b = 3.14;', answer: 'float' },
+        blank: '___ b = 3.14;', answer: 'float', accept: ['double'] },
       { type: 'final', title: 'Final Challenge',
         task: 'Create a float variable named "price" with value 9.99' }
     ]
@@ -1530,7 +1531,7 @@ export const CSHARP_CHAPTERS: Chapter[] = [
                   { text: 'double', correct: true  },
                   { text: 'var',    correct: false }] },
       { type: 'fill', title: 'Use var',
-        blank: '___ score = 95;', answer: 'var' },
+        blank: '___ score = 95;', answer: 'var', accept: ['int'] },
       { type: 'final', title: 'Final Challenge',
         task: 'Declare name (string), age (int), and isStudent (bool) and print all three' }
     ]
@@ -1615,7 +1616,7 @@ export const CSHARP_CHAPTERS: Chapter[] = [
                   { text: 'A condition',        correct: false },
                   { text: 'A counter',          correct: false }] },
       { type: 'fill', title: 'Complete the foreach',
-        blank: 'foreach (___ n in nums)', answer: 'int' },
+        blank: 'foreach (___ n in nums)', answer: 'int', accept: ['var'] },
       { type: 'final', title: 'Final Challenge',
         task: 'Create an int array of 5 values, use foreach to find and print the maximum' }
     ]
@@ -1762,12 +1763,23 @@ export const CSHARP_CHAPTERS: Chapter[] = [
   }
 ];
 
+/**
+ * Puts the chapters in the order of the lessons in the database (order_num 1-10), so a lesson
+ * teaches what its title and quiz are about. The remaining chapters (classes, inheritance...)
+ * have no lesson yet and come last.
+ */
+function inLessonOrder(c: Chapter[], b: { structure: Chapter; types: Chapter; operators: Chapter }): Chapter[] {
+  const [output, variables, input, ifElse, loops, functions, classes, arrays, ...rest] = c;
+  return [output, b.structure, variables, b.types, input, b.operators, ifElse, loops, arrays, functions, classes, ...rest]
+    .map((ch, i) => ({ ...ch, chapterNum: i + 1 }));
+}
+
 // ── Chapter map by course_id ─────────────────────────────────────────────────
 export const CHAPTERS_BY_COURSE: Record<number, Chapter[]> = {
   1: C_CHAPTERS,
-  2: CPP_CHAPTERS,
-  3: JAVA_CHAPTERS,
-  4: CSHARP_CHAPTERS,
+  2: inLessonOrder(CPP_CHAPTERS, CPP_BASICS),
+  3: inLessonOrder(JAVA_CHAPTERS, JAVA_BASICS),
+  4: inLessonOrder(CSHARP_CHAPTERS, CSHARP_BASICS),
   5: JS_CHAPTERS,
   6: PYTHON_CHAPTERS,
 };

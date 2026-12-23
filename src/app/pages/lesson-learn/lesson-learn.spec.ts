@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Api } from '../../services/api';
+import { CHAPTERS_BY_COURSE } from './lesson-content';
 import { LessonLearn } from './lesson-learn';
 
 describe('LessonLearn', () => {
@@ -56,5 +57,24 @@ describe('LessonLearn', () => {
     fixture.componentInstance.completeLesson();
     expect(fixture.nativeElement.textContent).toContain('+15 XP');
     expect(fixture.nativeElement.querySelector('a[href="/lessons/7/quiz"]')).toBeTruthy();
+  });
+
+  it('accepts other correct answers but stays case-sensitive', () => {
+    api.deductHearts.mockReturnValue(of({ success: true, hearts: 1 }));
+    login();
+    const page = TestBed.createComponent(LessonLearn).componentInstance;
+    page.ngOnInit();
+    page.chapter = { ...page.chapter!, steps: [{ type: 'fill', blank: '___ b = 3.14;', answer: 'float', accept: ['double'] }] };
+    page.stepIndex = 0;
+    const check = (text: string) => { page.fillInput = text; page.fillChecked = false; page.checkFill(); return page.fillCorrect; };
+    expect([' float ', 'double', 'Float', 'int'].map(check)).toEqual([true, true, false, false]);
+  });
+
+  // Regression: the quizzes follow the database titles, the chapters did not
+  it('teaches the topic of the lesson in every course', () => {
+    const topics = [/output/i, /structure/i, /variable/i, /type/i, /input|scanner/i, /operator/i, /if/i, /loop/i, /array/i, /function|method/i];
+    for (const course of [2, 3, 4]) {
+      topics.forEach((topic, i) => expect(CHAPTERS_BY_COURSE[course][i].title).toMatch(topic));
+    }
   });
 });

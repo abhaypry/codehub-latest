@@ -2,10 +2,20 @@
 <app-sidebar></app-sidebar>
 <div class="page-content">
 <div class="page">
-  <div class="page-header">
+  <header class="page-hero hero-photo" style="--photo: url(/assets/photos/leaderboard.webp)">
     <h1><img src="assets/icons/leaderboard icon.svg" class="header-icon" alt=""> Leaderboard</h1>
     <p>Top coders ranked by XP</p>
-  </div>
+  </header>
+
+    @if (leaderboard.length === 0) {
+      @if (loading) { <p class="page-status">Loading rankings...</p> }
+      @else if (error) {
+        <div class="page-status" role="alert">
+          <p>Cannot load the leaderboard. Please try again.</p>
+          <button class="btn-duo btn-duo-primary" (click)="load()">Try again</button>
+        </div>
+      } @else { <p class="page-status">Nobody is ranked yet. Finish a lesson to be the first!</p> }
+    }
 
     @if (leaderboard.length >= 3) {
       <div class="podium">
@@ -51,7 +61,16 @@
 
     <div class="lb-list">
       @for (entry of leaderboard; track entry.id) {
-        <div class="lb-row" [class.is-you]="+entry.id === userId">
+        <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: entry, i: $index }" />
+      }
+      @if (ownRow) {
+        <div class="lb-gap" aria-hidden="true">•••</div>
+        <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: ownRow, i: 10 }" />
+      }
+    </div>
+
+    <ng-template #rowTpl let-entry let-i="i">
+        <div class="lb-row rise" [style.--i]="i" [class.is-you]="+entry.id === userId">
           <div class="lb-rank">
             @if (entry.rank === 1) { 🥇 }
             @else if (entry.rank === 2) { 🥈 }
@@ -74,8 +93,7 @@
             <span class="lb-xp"><img src="assets/icons/energy icon.svg" class="inline-icon" alt="xp"> {{ entry.xp }}</span>
           </div>
         </div>
-      }
-    </div>
+    </ng-template>
 </div>
 </div>
 </div>

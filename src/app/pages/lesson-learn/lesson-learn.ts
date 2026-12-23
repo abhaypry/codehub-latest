@@ -4,6 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Api } from '../../services/api';
+import { Sound } from '../../services/sound';
+import { Confetti } from '../../shared/confetti/confetti';
+import { SoundToggle } from '../../shared/sound-toggle/sound-toggle';
+import { shuffle } from '../../utils/shuffle';
 import { CHAPTERS_BY_COURSE } from './lesson-content';
 
 export type StepType = 'show' | 'explain' | 'tap' | 'mcq' | 'fill' | 'rule' | 'error_fix' | 'final';
@@ -19,6 +23,7 @@ export interface Step {
   options?:   Opt[];
   blank?:     string;
   answer?:    string;
+  accept?:    string[]; // Other correct answers
   rule?:      string;
   brokenCode?: string;
   task?:      string;
@@ -51,7 +56,7 @@ export interface Chapter {
  */
 @Component({
   selector: 'app-lesson-learn',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, Confetti, SoundToggle],
   templateUrl: './lesson-learn.html',
   styleUrl:    './lesson-learn.css'
 })
@@ -85,7 +90,7 @@ export class LessonLearn implements OnInit, OnDestroy {
 
   constructor(public auth: Auth, private api: Api,
               private route: ActivatedRoute, private router: Router,
-              private cdr: ChangeDetectorRef) {}
+              private cdr: ChangeDetectorRef, private sound: Sound) {}
 
   private destroyed = false;
   ngOnDestroy() { this.destroyed = true; }
@@ -113,15 +118,17 @@ export class LessonLearn implements OnInit, OnDestroy {
 
   private loadChapter() {
     this.lessonId = +this.route.snapshot.paramMap.get('id')! || 1;
-    this.courseId = +this.route.snapshot.queryParamMap.get('course_id')! || 1;
+    this.courseId = +this.route.snapshot.queryParamMap.get('course_id')! || Math.ceil(this.lessonId / 10); // 10 lessons per course
     const courseId = this.courseId;
     const orderNum = +this.route.snapshot.queryParamMap.get('order')! || 0;
     const chapters = CHAPTERS_BY_COURSE[courseId] ?? CHAPTERS_BY_COURSE[1];
     // Use order_num from DB (1-based) if available; fall back to lessonId-based index
     const idx = orderNum > 0
       ? Math.max(0, Math.min(orderNum - 1, chapters.length - 1))
-      : Math.max(0, (this.lessonId - 1) % chapters.length);
-    this.chapter = chapters[idx];
+      : Math.max(0, (this.lessonId - 1) % 10);
+    // Mix the options, so the position never gives the answer away
+    const steps = chapters[idx].steps.map(s => s.options ? { ...s, options: shuffle(s.options) } : s);
+    this.chapter = { ...chapters[idx], steps };
   }
 
   // ── Getters ────────────────────────────────────────────────────────
@@ -159,6 +166,7 @@ export class LessonLearn implements OnInit, OnDestroy {
     this.answered    = true;
     this.isCorrect   = !!this.step.options?.[i]?.correct;
 
+    this.sound.play(this.isCorrect ? 'correct' : 'wrong');
     if (!this.isCorrect) {
       this.shakingIdx = i;
       setTimeout(() => { this.shakingIdx = null; this.refresh(); }, 500);
@@ -186,9 +194,10 @@ export class LessonLearn implements OnInit, OnDestroy {
   checkFill() {
     if (this.fillChecked) return;
     this.fillChecked = true;
-    const user = this.fillInput.trim().toLowerCase();
-    const ans  = (this.step.answer || '').trim().toLowerCase();
-    this.fillCorrect = user === ans;
+    // Code is case-sensitive; spaces and the kind of quotes do not matter
+    const clean = (s: string) => s.replace(/\s+/g, '').replace(/['‘’“”]/g, '"');
+    this.fillCorrect = [this.step.answer || '', ...(this.step.accept || [])].some(a => clean(a) === clean(this.fillInput));
+    this.sound.play(this.fillCorrect ? 'correct' : 'wrong');
     if (!this.fillCorrect) this.loseHeart();
   }
 
@@ -229,6 +238,7 @@ export class LessonLearn implements OnInit, OnDestroy {
           this.xpEarned = res.xp_earned;
           this.auth.updateXP(res.total_xp);
           this.markLessonDone(userId);
+          this.sound.play('complete');
         } else {
           this.saveFailed = true;
         }

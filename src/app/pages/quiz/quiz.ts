@@ -3,18 +3,22 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Api } from '../../services/api';
+import { Sound } from '../../services/sound';
+import { Confetti } from '../../shared/confetti/confetti';
+import { SoundToggle } from '../../shared/sound-toggle/sound-toggle';
+import { shuffle } from '../../utils/shuffle';
 
 /**
  * Quiz Page Component
  * Protected page (login required)
  * Shows multiple-choice quiz questions one at a time
- * - Deducts heart if wrong answer
+ * - Deducts a heart if the quiz is failed (below 70%)
  * - Blocks quiz if 0 hearts
  * - Awards XP if quiz passed
  */
 @Component({
   selector: 'app-quiz',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, Confetti, SoundToggle],
   templateUrl: './quiz.html',
   styleUrl: './quiz.css'
 })
@@ -35,9 +39,11 @@ export class Quiz implements OnInit {
   questions = signal<any[]>([]); // All quiz questions
   answers: Record<number, string> = {}; // User's answers (question ID → selected option)
 
+  review = signal<{ question: string; answer: string; right: boolean }[]>([]); // Shown with the results
+
   quizResult = signal({ passed: false, score: 0, correct: 0, total: 0, xpEarned: 0 }); // Results after submission
 
-  constructor(public auth: Auth, private api: Api, private route: ActivatedRoute, private router: Router) {}
+  constructor(public auth: Auth, private api: Api, private route: ActivatedRoute, private router: Router, private sound: Sound) {}
 
   /**
    * Initialize quiz
@@ -76,7 +82,10 @@ export class Quiz implements OnInit {
       next: (res: any) => {
         this.loading.set(false);
         if (res.success) {
-          this.questions.set(res.questions || []);
+          // Mix the options, so the position never gives the answer away
+          this.questions.set((res.questions || []).map((q: any) => ({
+            ...q, options: shuffle(['a', 'b', 'c', 'd'].filter(o => q['option_' + o]))
+          })));
         } else {
           this.error.set('Failed to load quiz');
         }
@@ -105,6 +114,7 @@ export class Quiz implements OnInit {
     this.selected = opt;
     this.answers[this.question.id] = opt;
     this.answered = true;
+    this.sound.play('tap');
   }
 
   /**
@@ -128,6 +138,18 @@ export class Quiz implements OnInit {
     else this.loadQuestions();
   }
 
+  // Take the quiz again from the first question
+  restart() {
+    this.current = 0;
+    this.selected = null;
+    this.answered = false;
+    this.answers = {};
+    this.questions.set([]);
+    this.finished.set(false);
+    if (this.auth.getHearts() === 0) this.tryRefill();
+    else this.loadQuestions();
+  }
+
   private submitQuiz() {
     this.error.set('');
     this.submitting.set(true);
@@ -143,7 +165,11 @@ export class Quiz implements OnInit {
             total:    res.total,
             xpEarned: res.xp_earned
           });
+          this.review.set(!res.results ? [] : this.questions().map(q => ({
+            question: q.question, answer: q['option_' + this.answers[q.id]], right: !!res.results[q.id]
+          })));
           this.finished.set(true);
+          this.sound.play(res.passed ? 'complete' : 'fail');
           if (res.user) {
             const stored = this.auth.getUser();
             if (stored) this.auth.updateUserCache({ ...stored, ...res.user });

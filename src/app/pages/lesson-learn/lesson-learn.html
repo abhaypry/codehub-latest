@@ -24,6 +24,7 @@
           <a routerLink="/learn" class="btn-duo btn-duo-outline">Leave</a>
         </div>
       } @else {
+        <app-confetti />
         @if (xpEarned > 0) {
           <div class="result-xp">+{{ xpEarned }} XP ⚡</div>
           <p class="result-sub">Now test what you learned!</p>
@@ -51,6 +52,7 @@
           <span class="lheart" [class.empty]="!full"><img src="assets/icons/heart icon.svg" alt="" class="lheart-icon" /></span>
         }
       </div>
+      <app-sound-toggle />
       <button class="btn-guidebook" (click)="showGuidebook = true" title="Guidebook">📖</button>
     </div>
 
@@ -174,6 +176,7 @@
               [(ngModel)]="fillInput"
               [disabled]="fillChecked && fillCorrect"
               placeholder="Type your answer…"
+              autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"
               (keyup.enter)="!fillChecked ? checkFill() : null" />
             @if (!fillChecked) {
               <button class="btn-duo btn-duo-primary fill-check-btn" (click)="checkFill()" [disabled]="!fillInput.trim()">

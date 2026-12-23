@@ -478,6 +478,7 @@
 
 /* ── GET STARTED chip ── */
 .start-chip {
+  animation: bob 1.6s ease-in-out infinite;
   background: #1a1a1a;
   color: #ffffff;
   border-radius: 12px;
@@ -1087,3 +1088,17 @@ body.theme-light .node-locked .node-icon {
   .course-tabs { padding: 14px 16px 0; }
   .path::before { display: none; }
 }
+
+.node-svg { width: 46px; height: 46px; }
+.section-banner { text-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+.banner-unit { color: rgba(255,255,255,0.85); }
+
+/* Streak, XP, hearts and daily target without the right panel */
+.top-stats { display: none; }
+.top-stats span { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: 15px; }
+.top-stats img { width: 24px; height: 24px; object-fit: contain; }
+@media (max-width: 1200px) {
+  .top-stats { display: flex; justify-content: space-between; gap: 12px; padding: 14px 20px 0; max-width: 480px; margin: 0 auto; width: 100%; }
+}
+@media (max-width: 820px) { .dash-layout { flex-direction: column; } }
+@keyframes bob { 50% { transform: translateY(-6px); } }

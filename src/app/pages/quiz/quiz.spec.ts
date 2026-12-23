@@ -55,6 +55,22 @@ describe('Quiz', () => {
     expect(fixture.nativeElement.textContent).toContain('Refilled?');
   });
 
+  it('shows which answers were right and lets the user try again', async () => {
+    const questions = [1, 2].map(id => ({ id, question: `Q${id}`, option_a: 'A', option_b: 'B' }));
+    api.getQuiz.mockReturnValue(of({ success: true, questions }));
+    api.validateQuiz.mockReturnValue(of({ success: true, passed: false, score: 50, correct: 1, total: 2, xp_earned: 0, results: { 1: true, 2: false } }));
+    const fixture = TestBed.createComponent(Quiz);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    for (let i = 0; i < 2; i++) { page.select('b'); page.next(); }
+    await fixture.whenStable();
+    expect(page.review().map(r => r.right)).toEqual([true, false]);
+
+    [...fixture.nativeElement.querySelectorAll('button')].find((b: any) => b.textContent.includes('Try again')).click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Question 1 of 2');
+  });
+
   it('blocks the quiz at zero hearts', async () => {
     api.updateHearts.mockReturnValue(of({ success: true, hearts: 0 }));
     localStorage.setItem('codehub_user', JSON.stringify({ id: 1, hearts: 0 }));
