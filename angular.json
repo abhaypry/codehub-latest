@@ -53,9 +53,15 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "/assets"
+              },
+              {
+                "glob": "rive.wasm",
+                "input": "node_modules/@rive-app/canvas",
+                "output": "/"
               }
             ],
             "styles": [
+              "@fontsource-variable/nunito/index.css",
               "src/styles.css"
             ]
           },
