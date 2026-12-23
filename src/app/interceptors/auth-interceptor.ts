@@ -7,16 +7,17 @@ import { Auth } from '../services/auth';
 
 /**
  * Sends the login token to our own API only (never to other hosts).
- * If the API rejects the token, the session is cleared and the user logs in again.
+ * If the API rejects the token, or the session has none, the session is cleared and the user logs in again.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(Auth);
   const router = inject(Router);
   const token = auth.getToken();
 
-  if (!token || !req.url.startsWith(`${API_BASE}/`)) return next(req);
+  if (!req.url.startsWith(`${API_BASE}/`)) return next(req);
 
-  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
+  const apiReq = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  return next(apiReq).pipe(
     catchError((err: HttpErrorResponse) => {
       // Ignore late 401s from requests sent with an older token
       if (err.status === 401 && auth.getToken() === token) {

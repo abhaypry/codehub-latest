@@ -52,6 +52,13 @@ describe('authInterceptor', () => {
     expect(navigate).toHaveBeenCalledWith(['/login']);
   });
 
+  it('asks people logged in before tokens existed to log in again', () => {
+    auth.startSession({ id: 1 });
+    http.get(`${API_BASE}/x.php`).subscribe({ error: () => {} });
+    backend.expectOne(`${API_BASE}/x.php`).flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(auth.isLoggedIn()).toBe(false);
+  });
+
   it('keeps the session on other errors', () => {
     auth.startSession({ id: 1 }, 'abc');
     http.get(`${API_BASE}/x.php`).subscribe({ error: () => {} });

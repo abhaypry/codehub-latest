@@ -6,7 +6,7 @@ import { Api } from '../../services/api';
 import { Quiz } from './quiz';
 
 describe('Quiz', () => {
-  const api = { getQuiz: vi.fn(), validateQuiz: vi.fn() };
+  const api = { getQuiz: vi.fn(), validateQuiz: vi.fn(), updateHearts: vi.fn() };
 
   beforeEach(() => {
     localStorage.clear();
@@ -46,7 +46,17 @@ describe('Quiz', () => {
     expect(fixture.nativeElement.textContent).toContain('Back again?');
   });
 
+  it('starts the quiz after a daily refill', async () => {
+    localStorage.setItem('codehub_user', JSON.stringify({ id: 1, hearts: 0 }));
+    api.updateHearts.mockReturnValue(of({ success: true, hearts: 5 }));
+    api.getQuiz.mockReturnValue(of({ success: true, questions: [{ id: 1, question: 'Refilled?' }] }));
+    const fixture = TestBed.createComponent(Quiz);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Refilled?');
+  });
+
   it('blocks the quiz at zero hearts', async () => {
+    api.updateHearts.mockReturnValue(of({ success: true, hearts: 0 }));
     localStorage.setItem('codehub_user', JSON.stringify({ id: 1, hearts: 0 }));
     const fixture = TestBed.createComponent(Quiz);
     await fixture.whenStable();

@@ -19,9 +19,9 @@ describe('Auth', () => {
     expect(auth.getHearts()).toBe(0);
   });
 
-  it('refills hearts to five', () => {
+  it('saves refilled hearts', () => {
     auth.setUser({ id: 1, hearts: 0 });
-    auth.refillHearts();
+    auth.setHearts(5);
     expect(auth.getHearts()).toBe(5);
   });
 

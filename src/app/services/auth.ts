@@ -99,15 +99,12 @@ export class Auth {
   }
 
   /**
-   * Refill hearts back to 5 (max)
-   * Called when user clicks "Refill Hearts" button or after daily reset
+   * Save the heart count returned by the server
+   * The server decides when the daily refill is due
    */
-  refillHearts(): void {
+  setHearts(hearts: number): void {
     const user = this.getUser();
-    if (user) {
-      user.hearts = 5;
-      this.setUser(user);
-    }
+    if (user) this.setUser({ ...user, hearts });
   }
 
   // ====== XP (Experience Points) ======

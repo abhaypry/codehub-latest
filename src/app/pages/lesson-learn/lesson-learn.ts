@@ -87,7 +87,27 @@ export class LessonLearn implements OnInit {
               private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    if (this.auth.getHearts() === 0) { this.noHearts = true; return; }
+    if (this.auth.getHearts() === 0) { this.tryRefill(); return; }
+    this.loadChapter();
+  }
+
+  // Out of hearts: the server refills them once per day
+  private tryRefill() {
+    this.noHearts = true;
+    this.api.updateHearts(this.auth.getUser()?.id || 0, 'refill').subscribe({
+      next: (res: any) => {
+        if (res.success && res.hearts > 0) {
+          this.auth.setHearts(res.hearts);
+          this.noHearts = false;
+          this.loadChapter();
+          this.cdr.detectChanges();
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  private loadChapter() {
     this.lessonId = +this.route.snapshot.paramMap.get('id')! || 1;
     this.courseId = +this.route.snapshot.queryParamMap.get('course_id')! || 1;
     const courseId = this.courseId;

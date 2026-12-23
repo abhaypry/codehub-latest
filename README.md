@@ -69,17 +69,7 @@ codehub/                          ← Angular frontend (this repo)
             ├── leaderboard/      ← Top users by XP
             └── profile/          ← User stats and badges
 
-C:/xampp/htdocs/codehub-api/      ← PHP backend (not in this repo)
-    ├── config.php                ← DB connection + CORS
-    ├── register.php
-    ├── login.php
-    ├── get_courses.php
-    ├── get_lessons.php
-    ├── get_quiz.php
-    ├── save_progress.php
-    ├── get_leaderboard.php
-    ├── get_profile.php
-    └── update_hearts.php
+PHP backend: see the codehub-api repo
 ```
 
 ---
@@ -126,10 +116,7 @@ user_progress  (id, user_id, lesson_id, completed, score, completed_at)
 
 ### 1. Backend Setup
 
-1. Start **XAMPP Control Panel** → start **Apache** and **MySQL**
-2. Copy the `codehub-api/` folder to `C:/xampp/htdocs/codehub-api/`
-3. Open [phpMyAdmin](http://localhost/phpmyadmin) → create database `codehub`
-4. Import the SQL schema and seed data
+Follow the README in the `codehub-api` repo. It creates the tables and course content for you.
 
 ### 2. Frontend Setup
 
@@ -149,9 +136,8 @@ Open [http://localhost:4200](http://localhost:4200)
 ### 3. API Base URL
 
 The app uses the hosted API on Railway, set as `API_BASE` in `src/app/services/api.ts`.
-To use your local XAMPP backend, change it to `http://localhost/codehub-api`.
+To use a local backend, change it to that address, for example `http://localhost:8080`.
 
-> CORS is configured in `config.php` to allow `http://localhost:4200`.
 
 ### 4. Tests
 

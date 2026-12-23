@@ -46,9 +46,26 @@ export class Quiz implements OnInit {
    * 3. Load quiz questions from backend
    */
   ngOnInit() {
-    if (this.auth.getHearts() === 0) { this.noHearts.set(true); return; }
     this.lessonId = +this.route.snapshot.paramMap.get('id')! || 1;
+    if (this.auth.getHearts() === 0) { this.tryRefill(); return; }
     this.loadQuestions();
+  }
+
+  // Out of hearts: the server refills them once per day
+  private tryRefill() {
+    this.loading.set(true);
+    this.api.updateHearts(this.auth.getUser()?.id || 0, 'refill').subscribe({
+      next: (res: any) => {
+        this.loading.set(false);
+        if (res.success && res.hearts > 0) {
+          this.auth.setHearts(res.hearts);
+          this.loadQuestions();
+        } else {
+          this.noHearts.set(true);
+        }
+      },
+      error: () => { this.loading.set(false); this.noHearts.set(true); }
+    });
   }
 
   // Fetch quiz questions for this lesson from backend
