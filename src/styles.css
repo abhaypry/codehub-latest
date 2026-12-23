@@ -317,7 +317,7 @@ input, textarea { font-family: inherit; }
 @keyframes grow-y   { from { transform: scaleY(0); } }
 @keyframes pop-in   { from { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } }
 @keyframes bob      { 50% { transform: translateY(-6px); } }
-@keyframes photo-pan { from { background-position: center, 50% 30%; } to { background-position: center, 50% 70%; } }
+@keyframes photo-pan { from { background-position: center, 50% 8%; } to { background-position: center, 50% 32%; } }
 
 /* "backwards" and not "both": afterwards the hover effects must work again */
 .rise   { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 55ms) backwards; }
