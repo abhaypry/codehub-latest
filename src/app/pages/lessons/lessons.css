@@ -44,3 +44,6 @@
 
 .lesson-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .btn-sm { padding: 9px 18px; font-size: 13px; border-radius: 10px; }
+
+.lessons-status { padding: 40px 0; text-align: center; color: var(--text-muted); font-weight: 700; }
+.lessons-status p { margin-bottom: 16px; }

@@ -1,170 +1,84 @@
-# CodeHub — Duolingo for Programming
+# CodeHub
 
-> A gamified coding learning platform with XP, streaks, hearts, and a leaderboard.
+[![CI](https://github.com/abhaypry/codehub-latest/actions/workflows/ci.yml/badge.svg)](https://github.com/abhaypry/codehub-latest/actions/workflows/ci.yml)
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-![Angular](https://img.shields.io/badge/Angular-17+-DD0031?style=flat-square&logo=angular)
-![PHP](https://img.shields.io/badge/Backend-PHP-777BB4?style=flat-square&logo=php)
-![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?style=flat-square&logo=mysql)
-![XAMPP](https://img.shields.io/badge/Server-XAMPP-FB7A24?style=flat-square&logo=apache)
+A gamified platform for learning to code, inspired by Duolingo. Learners take short lessons and quizzes, earn XP, keep
+streaks, complete daily quests and climb a leaderboard.
 
----
+![CodeHub home page](docs/screenshots/home.jpg)
 
-## What is CodeHub?
-
-CodeHub teaches programming languages through bite-sized lessons and multiple-choice quizzes — just like Duolingo, but for tech. Users earn XP, maintain streaks, spend hearts (lives) on wrong answers, and compete on a leaderboard.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
+| Lesson path | Quiz |
 |---|---|
-| Frontend | Angular 17+ (TypeScript, standalone components) |
-| Backend | PHP REST API |
-| Database | MySQL via phpMyAdmin |
-| Local Server | XAMPP (Apache + MySQL) |
-| Fonts | Google Fonts — Nunito |
-
----
+| ![Lesson path](docs/screenshots/dashboard.jpg) | ![Quiz](docs/screenshots/quiz.jpg) |
+| **Leaderboard** | **Daily quests** |
+| ![Leaderboard](docs/screenshots/leaderboard.jpg) | ![Daily quests](docs/screenshots/quests.jpg) |
 
 ## Features
 
-- **Lesson path** — Winding S-curve dashboard with `done`, `active`, and `locked` nodes
-- **Quiz system** — Multiple-choice questions with immediate feedback
-- **Hearts (lives)** — 5 hearts max; lose 1 per wrong answer; 0 hearts blocks the quiz
-- **XP & Levels** — Earn XP on quiz completion; level up as XP grows
-- **Streaks** — Daily login streak tracked and displayed in the navbar
-- **Leaderboard** — Top 10 users ranked by XP with podium for top 3
-- **Profile** — User stats, rank, level, and earned badges
-- **Auth** — Register/login with session stored in localStorage
+- **4 courses, 40 lessons, 154 quiz questions** covering C, C++, Java and C#
+- **Hearts, XP, levels and streaks:** a failed quiz costs a heart, and hearts refill once a day
+- **Daily and weekly quests** with bonus XP
+- **Social:** profiles, avatars, following and a leaderboard
+- **Dark, light and midnight themes**, following the device setting by default
 
----
+## How it works
 
-## Project Structure
-
-```
-codehub/                          ← Angular frontend (this repo)
-└── src/
-    ├── styles.css                ← Global styles + CSS variables
-    └── app/
-        ├── app.routes.ts         ← All routes
-        ├── app.config.ts         ← HttpClient, Router providers
-        ├── guards/
-        │   └── auth-guard.ts     ← Redirects to /login if not logged in
-        ├── services/
-        │   ├── api.ts            ← All HTTP calls to PHP backend
-        │   └── auth.ts           ← localStorage session + hearts system
-        ├── shared/
-        │   └── navbar/           ← Top sticky navbar (streak, XP, hearts)
-        └── pages/
-            ├── home/             ← Public landing page
-            ├── login/
-            ├── register/
-            ├── dashboard/        ← Winding lesson path
-            ├── courses/          ← All courses grid
-            ├── lessons/          ← Lessons for a course
-            ├── quiz/             ← Quiz with hearts system
-            ├── leaderboard/      ← Top users by XP
-            └── profile/          ← User stats and badges
-
-C:/xampp/htdocs/codehub-api/      ← PHP backend (not in this repo)
-    ├── config.php                ← DB connection + CORS
-    ├── register.php
-    ├── login.php
-    ├── get_courses.php
-    ├── get_lessons.php
-    ├── get_quiz.php
-    ├── save_progress.php
-    ├── get_leaderboard.php
-    ├── get_profile.php
-    └── update_hearts.php
+```mermaid
+flowchart LR
+  A["Angular 21 app"] -- "HTTPS + JWT" --> B["PHP REST API<br/>(Docker)"]
+  B -- "SQL" --> C[("MySQL")]
+  D["GitHub Actions"] -. "test and build" .-> A
+  D -. "test and build" .-> B
 ```
 
----
+The API lives in a separate repository, `codehub-api`.
 
-## Database Schema
+## Engineering highlights
 
-```sql
--- MySQL database: codehub
-users          (id, name, email, password, xp, streak, hearts, hearts_last_refill, last_active, created_at)
-courses        (id, title, description, icon, color)
-lessons        (id, course_id, title, content, order_num, xp_reward)
-quiz_questions (id, lesson_id, question, option_a, option_b, option_c, option_d, correct_option)
-user_progress  (id, user_id, lesson_id, completed, score, completed_at)
-```
+- **The server decides the score.** Quiz answers never reach the browser. The API grades quizzes, awards XP once per
+  lesson and checks quest progress, so editing browser requests cannot earn quiz rewards.
+- **Secure login.** Passwords are hashed, sessions use signed JWTs, and repeated wrong passwords lock the account
+  for a while. Each private endpoint takes the user from the token, never from the request.
+- **Fast first load.** Pages load on demand, which cut the first download from 805 kB to under 500 kB.
+- **Modern Angular.** Standalone components, signals, functional guards and interceptors, and no zone.js.
+- **Tested on every push.** Unit tests cover login, sessions and quizzes. The API has 35 end-to-end checks that run on
+  MySQL and TiDB.
 
----
+## Run it locally
 
-## Routes
-
-| Path | Page | Auth Required |
-|---|---|---|
-| `/` | Home | No |
-| `/login` | Login | No |
-| `/register` | Register | No |
-| `/dashboard` | Dashboard | Yes |
-| `/courses` | Courses | Yes |
-| `/courses/:id/lessons` | Lessons | Yes |
-| `/lessons/:id/quiz` | Quiz | Yes |
-| `/leaderboard` | Leaderboard | Yes |
-| `/profile` | Profile | Yes |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v18+)
-- [Angular CLI](https://angular.dev/tools/cli) — `npm install -g @angular/cli`
-- [XAMPP](https://www.apachefriends.org/) with Apache and MySQL
-
-### 1. Backend Setup
-
-1. Start **XAMPP Control Panel** → start **Apache** and **MySQL**
-2. Copy the `codehub-api/` folder to `C:/xampp/htdocs/codehub-api/`
-3. Open [phpMyAdmin](http://localhost/phpmyadmin) → create database `codehub`
-4. Import the SQL schema and seed data
-
-### 2. Frontend Setup
+You need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```bash
-# Navigate to the project
-cd "E:/College 8/codehub"
-
-# Install dependencies
 npm install
-
-# Start dev server
-ng serve
 ```
 
-Open [http://localhost:4200](http://localhost:4200)
-
-### 3. API Base URL
-
-```
-http://localhost/codehub-api/
+```bash
+npm start
 ```
 
-> CORS is configured in `config.php` to allow `http://localhost:4200`.
+Open <http://localhost:4200>. The API address is `API_BASE` in `src/app/services/api.ts`; to use a local API, follow the
+`codehub-api` README and set it to `http://localhost:8080`.
 
----
+```bash
+npm test -- --watch=false
+```
 
-## Design System
+## Project structure
 
-| CSS Variable | Value | Usage |
-|---|---|---|
-| `--primary` | `#04e88d` | Neon green — brand color |
-| `--bg` | `#1e1e1e` | VS Code dark background |
-| `--bg2` | `#252526` | Card background |
-| `--danger` | `#ff4b4b` | Hearts / wrong answer |
-| `--warning` | `#ffc800` | Streak / fire color |
-
-**Button classes:** `.btn-duo.btn-duo-primary` (3D green), `.btn-duo.btn-duo-outline`, `.btn-duo.btn-duo-danger`
-
----
+```
+src/app/
+├── pages/          One folder per screen, loaded on demand
+├── services/       API calls, login session, theme
+├── interceptors/   Adds the login token to API requests
+├── guards/         Keeps private pages behind login
+└── shared/         Navbar, sidebar, animated mascot
+```
 
 ## Author
 
-**Abhay Prajapati** — College Project (2025–26)
+Built by **Abhay Prajapati** as a final-year B.Tech project.

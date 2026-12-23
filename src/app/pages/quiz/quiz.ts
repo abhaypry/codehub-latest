@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -19,12 +19,12 @@ import { Api } from '../../services/api';
   styleUrl: './quiz.css'
 })
 export class Quiz implements OnInit {
-  // State
-  loading    = false; // Loading quiz questions
-  submitting = false; // Submitting quiz (checking answers)
-  noHearts   = false; // User has 0 hearts → quiz blocked
-  finished   = false; // Quiz submitted, show results screen
-  error      = ''; // Error message
+  // State (signals: Angular 21 is zoneless, so async state must notify the view itself)
+  loading    = signal(false); // Loading quiz questions
+  submitting = signal(false); // Submitting quiz (checking answers)
+  noHearts   = signal(false); // User has 0 hearts → quiz blocked
+  finished   = signal(false); // Quiz submitted, show results screen
+  error      = signal(''); // Error message
 
   // Quiz data
   lessonId  = 0; // Which lesson this quiz is for
@@ -32,10 +32,10 @@ export class Quiz implements OnInit {
   selected: string | null = null; // User's selected option for current question
   answered  = false; // User has selected an answer (move to next)
 
-  questions: any[] = []; // All quiz questions
+  questions = signal<any[]>([]); // All quiz questions
   answers: Record<number, string> = {}; // User's answers (question ID → selected option)
 
-  quizResult = { passed: false, score: 0, correct: 0, total: 0, xpEarned: 0 }; // Results after submission
+  quizResult = signal({ passed: false, score: 0, correct: 0, total: 0, xpEarned: 0 }); // Results after submission
 
   constructor(public auth: Auth, private api: Api, private route: ActivatedRoute, private router: Router) {}
 
@@ -46,35 +46,53 @@ export class Quiz implements OnInit {
    * 3. Load quiz questions from backend
    */
   ngOnInit() {
-    if (this.auth.getHearts() === 0) { this.noHearts = true; return; }
     this.lessonId = +this.route.snapshot.paramMap.get('id')! || 1;
+    if (this.auth.getHearts() === 0) { this.tryRefill(); return; }
     this.loadQuestions();
+  }
+
+  // Out of hearts: the server refills them once per day
+  private tryRefill() {
+    this.loading.set(true);
+    this.api.updateHearts(this.auth.getUser()?.id || 0, 'refill').subscribe({
+      next: (res: any) => {
+        this.loading.set(false);
+        if (res.success && res.hearts > 0) {
+          this.auth.setHearts(res.hearts);
+          this.loadQuestions();
+        } else {
+          this.noHearts.set(true);
+        }
+      },
+      error: () => { this.loading.set(false); this.noHearts.set(true); }
+    });
   }
 
   // Fetch quiz questions for this lesson from backend
   private loadQuestions() {
-    this.loading = true;
+    this.error.set('');
+    this.loading.set(true);
     this.api.getQuiz(this.lessonId).subscribe({
       next: (res: any) => {
-        this.loading = false;
+        this.loading.set(false);
         if (res.success) {
-          this.questions = res.questions || [];
+          this.questions.set(res.questions || []);
         } else {
-          this.error = 'Failed to load quiz';
+          this.error.set('Failed to load quiz');
         }
       },
-      error: () => { this.loading = false; this.error = 'Server error. Is XAMPP running?'; }
+      error: () => { this.loading.set(false); this.error.set('Cannot reach the server. Please try again.'); }
     });
   }
 
   // Current question being displayed
-  get question()    { return this.questions[this.current]; }
+  get question()    { return this.questions()[this.current]; }
   // Quiz progress percentage (how many questions done)
-  get progress()    { return this.questions.length ? ((this.current + 1) / this.questions.length) * 100 : 0; }
+  get progress()    { return this.questions().length ? ((this.current + 1) / this.questions().length) * 100 : 0; }
   // Array for hearts display: [true, true, false, false, false] for 2 hearts
   get heartsArray() { return Array(5).fill(0).map((_, i) => i < this.auth.getHearts()); }
   // Check if on last question
-  get isLast()      { return this.current === this.questions.length - 1; }
+  get isLast()      { return this.current === this.questions().length - 1; }
 
   /**
    * User selected an answer option
@@ -104,30 +122,37 @@ export class Quiz implements OnInit {
     }
   }
 
+  // Retry after an error: resubmit if the quiz was already answered, else reload it
+  retry() {
+    if (this.questions().length) this.submitQuiz();
+    else this.loadQuestions();
+  }
+
   private submitQuiz() {
-    this.submitting = true;
+    this.error.set('');
+    this.submitting.set(true);
     const userId = this.auth.getUser()?.id || 0;
     this.api.validateQuiz(userId, this.lessonId, this.answers).subscribe({
       next: (res: any) => {
-        this.submitting = false;
+        this.submitting.set(false);
         if (res.success) {
-          this.quizResult = {
+          this.quizResult.set({
             passed:   res.passed,
             score:    res.score,
             correct:  res.correct,
             total:    res.total,
             xpEarned: res.xp_earned
-          };
-          this.finished = true;
+          });
+          this.finished.set(true);
           if (res.user) {
             const stored = this.auth.getUser();
             if (stored) this.auth.updateUserCache({ ...stored, ...res.user });
           }
         } else {
-          this.error = res.message || 'Quiz submission failed';
+          this.error.set(res.message || 'Quiz submission failed');
         }
       },
-      error: () => { this.submitting = false; this.error = 'Server error submitting quiz'; }
+      error: () => { this.submitting.set(false); this.error.set('Could not submit your quiz. Please try again.'); }
     });
   }
 }

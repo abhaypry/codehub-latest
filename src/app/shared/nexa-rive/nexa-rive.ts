@@ -2,7 +2,10 @@ import {
   Component, Input, OnDestroy, AfterViewInit,
   ElementRef, ViewChild, ChangeDetectionStrategy
 } from '@angular/core';
-import { Rive } from '@rive-app/canvas';
+import { Rive, RuntimeLoader } from '@rive-app/canvas';
+
+// Serve the animation engine ourselves instead of loading it from a public CDN
+RuntimeLoader.setWasmUrl('rive.wasm');
 
 @Component({
   selector: 'app-nexa-rive',

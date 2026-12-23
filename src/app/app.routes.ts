@@ -1,16 +1,5 @@
 import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
-import { Login } from './pages/login/login';
-import { Register } from './pages/register/register';
-import { Choose } from './pages/choose/choose';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { Courses } from './pages/courses/courses';
-import { Lessons } from './pages/lessons/lessons';
-import { Quiz } from './pages/quiz/quiz';
-import { LessonLearn } from './pages/lesson-learn/lesson-learn';
-import { Leaderboard } from './pages/leaderboard/leaderboard';
-import { Profile } from './pages/profile/profile';
-import { Quests } from './pages/quests/quests';
 import { authGuard } from './guards/auth-guard';
 
 /**
@@ -18,24 +7,25 @@ import { authGuard } from './guards/auth-guard';
  * URL routing for all pages
  * Public routes (no auth): /, /login, /register
  * Protected routes (auth required): all others
+ * Pages load on demand (loadComponent) to keep the first download small
  * authGuard redirects to /login if user not logged in
  */
 export const routes: Routes = [
   // ====== PUBLIC ROUTES (No auth required) ======
   { path: '', component: Home }, // Landing page
-  { path: 'login', component: Login }, // Login form
-  { path: 'register', component: Register }, // Registration form
+  { path: 'login', loadComponent: () => import('./pages/login/login').then(m => m.Login) }, // Login form
+  { path: 'register', loadComponent: () => import('./pages/register/register').then(m => m.Register) }, // Registration form
 
   // ====== PROTECTED ROUTES (Require login) ======
-  { path: 'choose', component: Choose, canActivate: [authGuard] }, // Course selection after signup
-  { path: 'learn', component: Dashboard, canActivate: [authGuard] }, // Main dashboard with winding lesson path
-  { path: 'courses', component: Courses, canActivate: [authGuard] }, // Browse all courses
-  { path: 'courses/:id/lessons', component: Lessons, canActivate: [authGuard] }, // List lessons in course
-  { path: 'lessons/:id/quiz', component: Quiz, canActivate: [authGuard] }, // Multiple-choice quiz
-  { path: 'lessons/:id/learn', component: LessonLearn, canActivate: [authGuard] }, // Interactive lesson
-  { path: 'leaderboard', component: Leaderboard, canActivate: [authGuard] }, // Global user rankings
-  { path: 'quests', component: Quests, canActivate: [authGuard] }, // Daily/weekly challenges
-  { path: 'profile', component: Profile, canActivate: [authGuard] }, // User profile + achievements
+  { path: 'choose', loadComponent: () => import('./pages/choose/choose').then(m => m.Choose), canActivate: [authGuard] }, // Course selection after signup
+  { path: 'learn', loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard), canActivate: [authGuard] }, // Main dashboard with winding lesson path
+  { path: 'courses', loadComponent: () => import('./pages/courses/courses').then(m => m.Courses), canActivate: [authGuard] }, // Browse all courses
+  { path: 'courses/:id/lessons', loadComponent: () => import('./pages/lessons/lessons').then(m => m.Lessons), canActivate: [authGuard] }, // List lessons in course
+  { path: 'lessons/:id/quiz', loadComponent: () => import('./pages/quiz/quiz').then(m => m.Quiz), canActivate: [authGuard] }, // Multiple-choice quiz
+  { path: 'lessons/:id/learn', loadComponent: () => import('./pages/lesson-learn/lesson-learn').then(m => m.LessonLearn), canActivate: [authGuard] }, // Interactive lesson
+  { path: 'leaderboard', loadComponent: () => import('./pages/leaderboard/leaderboard').then(m => m.Leaderboard), canActivate: [authGuard] }, // Global user rankings
+  { path: 'quests', loadComponent: () => import('./pages/quests/quests').then(m => m.Quests), canActivate: [authGuard] }, // Daily/weekly challenges
+  { path: 'profile', loadComponent: () => import('./pages/profile/profile').then(m => m.Profile), canActivate: [authGuard] }, // User profile + achievements
 
   // ====== REDIRECTS ======
   { path: 'dashboard', redirectTo: 'learn' }, // Old route name

@@ -1388,3 +1388,11 @@
 .mm-rank.silver .rank-num { background: #c0c0c0; color: #1a1a1a; }
 .mm-rank.bronze .rank-num { background: #cd7f32; color: #fff; }
 
+
+/* Keep the mascot and slide-in animations inside narrow screens */
+:host { display: block; overflow-x: clip; }
+app-nexa-rive { display: block; max-width: 100%; }
+@media (max-width: 560px) {
+  .hero-right { width: 100%; }
+  app-nexa-rive { zoom: 0.65; max-width: none; }
+}

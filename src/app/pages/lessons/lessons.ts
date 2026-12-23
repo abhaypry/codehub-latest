@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { Api } from '../../services/api';
@@ -18,9 +18,11 @@ import { Sidebar } from '../../shared/sidebar/sidebar';
   styleUrl: './lessons.css'
 })
 export class Lessons implements OnInit {
-  loading = false; // Loading lessons from backend
+  // Signals: Angular 21 is zoneless, so async state must notify the view itself
+  loading = signal(true); // Loading lessons from backend
+  error = signal(''); // Message shown when loading fails
   courseId = 1; // Which course we're viewing (from URL param)
-  lessons: any[] = []; // List of lessons in this course
+  lessons = signal<any[]>([]); // List of lessons in this course
 
   constructor(private route: ActivatedRoute, private api: Api, private auth: Auth) {}
 
@@ -36,19 +38,22 @@ export class Lessons implements OnInit {
   }
 
   // Fetch lessons from backend for current course
-  private loadLessons() {
-    this.loading = true;
+  loadLessons() {
+    this.loading.set(true);
+    this.error.set('');
     const userId = this.auth.getUser()?.id;
     this.api.getLessons(this.courseId, userId).subscribe({
       next: (res: any) => {
-        this.loading = false;
+        this.loading.set(false);
         if (res.success) {
-          this.lessons = res.lessons || [];
+          this.lessons.set(res.lessons || []);
+        } else {
+          this.error.set('Could not load lessons.');
         }
       },
       error: () => {
-        this.loading = false;
-        console.error('Failed to load lessons');
+        this.loading.set(false);
+        this.error.set('Cannot reach the server. Please try again.');
       }
     });
   }

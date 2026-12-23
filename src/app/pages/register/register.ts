@@ -57,7 +57,7 @@ export class Register {
         this.loading = false;
         if (res.success) {
           // Success: save user session + go to course selection
-          this.auth.setUser(res.user);
+          this.auth.startSession(res.user, res.token);
           this.router.navigate(['/choose']);
         } else {
           // Registration failed: show error from backend (e.g., "Email already used")

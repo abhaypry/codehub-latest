@@ -50,7 +50,7 @@ export class Login {
         this.loading = false;
         if (res.success) {
           // Success: save user session + redirect to dashboard
-          this.auth.setUser(res.user);
+          this.auth.startSession(res.user, res.token);
           this.router.navigate(['/dashboard']);
         } else {
           // Login failed: show error from backend
@@ -61,7 +61,7 @@ export class Login {
       error: () => {
         // Network error: server unreachable
         this.loading = false;
-        this.error = 'Cannot connect to server. Is XAMPP running?';
+        this.error = 'Cannot reach the server. Please try again.';
         this.cdr.detectChanges();
       }
     });

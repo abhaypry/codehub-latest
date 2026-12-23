@@ -2,16 +2,18 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+// Base URL of the PHP API (hosted on Railway)
+export const API_BASE = 'https://codehub-api-production.up.railway.app';
+
 /**
  * API Service
- * Makes HTTP requests to PHP backend at localhost/codehub-api
+ * Makes HTTP requests to the PHP backend
  * All methods return Observables that components subscribe to
  * Used by all pages to fetch courses, lessons, quiz questions, leaderboard, etc.
  */
 @Injectable({ providedIn: 'root' })
 export class Api {
-  // Base URL where PHP API files live (must match XAMPP setup)
-  private base = 'https://codehub-api-production.up.railway.app';
+  private base = API_BASE;
 
   constructor(private http: HttpClient) {}
 
