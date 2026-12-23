@@ -10,6 +10,7 @@
   border-right: 2px solid var(--border);
   overflow-y: auto;
   background: var(--bg);
+  view-transition-name: sidebar; /* stays still while the page beside it changes */
   transition: background 0.4s ease;
 }
 
@@ -112,7 +113,7 @@ body.nav-ready .nav-link {
 }
 .nav-logout:hover {
   background: rgba(255,75,75,0.08) !important;
-  color: var(--danger) !important;
+  color: var(--danger-text) !important;
   border-color: transparent !important;
 }
 
@@ -124,7 +125,7 @@ body.nav-ready .nav-link {
   }
   .sidebar-logo { display: none; }
   .nav-list { flex-direction: row; flex: 1; justify-content: space-around; }
-  .nav-link { width: auto; padding: 6px 10px; }
-  .nav-icon, .nav-svg-icon, .sidebar-av-img { width: 30px; height: 30px; }
+  .nav-link { width: auto; padding: 6px; }
+  .nav-icon, .nav-svg-icon, .sidebar-av-img { width: 28px; height: 28px; }
   .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

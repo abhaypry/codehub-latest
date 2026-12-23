@@ -25,6 +25,8 @@ export const routes: Routes = [
   { path: 'lessons/:id/learn', loadComponent: () => import('./pages/lesson-learn/lesson-learn').then(m => m.LessonLearn), canActivate: [authGuard] }, // Interactive lesson
   { path: 'leaderboard', loadComponent: () => import('./pages/leaderboard/leaderboard').then(m => m.Leaderboard), canActivate: [authGuard] }, // Global user rankings
   { path: 'quests', loadComponent: () => import('./pages/quests/quests').then(m => m.Quests), canActivate: [authGuard] }, // Daily/weekly challenges
+  { path: 'practice', loadComponent: () => import('./pages/practice/practice').then(m => m.Practice), canActivate: [authGuard] }, // Practice rounds and mini games
+  { path: 'shop', loadComponent: () => import('./pages/shop/shop').then(m => m.Shop), canActivate: [authGuard] }, // Spend gems
   { path: 'profile', loadComponent: () => import('./pages/profile/profile').then(m => m.Profile), canActivate: [authGuard] }, // User profile + achievements
 
   // ====== REDIRECTS ======

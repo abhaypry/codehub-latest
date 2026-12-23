@@ -6,7 +6,7 @@ import { Api } from '../../services/api';
 import { Quiz } from './quiz';
 
 describe('Quiz', () => {
-  const api = { getQuiz: vi.fn(), validateQuiz: vi.fn(), updateHearts: vi.fn() };
+  const api = { getQuiz: vi.fn(), validateQuiz: vi.fn(), updateHearts: vi.fn(), checkAnswer: vi.fn() };
 
   beforeEach(() => {
     localStorage.clear();
@@ -58,11 +58,18 @@ describe('Quiz', () => {
   it('shows which answers were right and lets the user try again', async () => {
     const questions = [1, 2].map(id => ({ id, question: `Q${id}`, option_a: 'A', option_b: 'B' }));
     api.getQuiz.mockReturnValue(of({ success: true, questions }));
+    api.checkAnswer.mockImplementation((id: number) => of({ success: true, right: id === 1, correct_option: id === 1 ? 'b' : 'a' }));
     api.validateQuiz.mockReturnValue(of({ success: true, passed: false, score: 50, correct: 1, total: 2, xp_earned: 0, results: { 1: true, 2: false } }));
     const fixture = TestBed.createComponent(Quiz);
     await fixture.whenStable();
     const page = fixture.componentInstance;
-    for (let i = 0; i < 2; i++) { page.select('b'); page.next(); }
+    page.select('b');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.opt-correct').textContent).toContain('B');
+    page.next();
+    page.select('b');
+    expect(page.verdict()?.right).toBe(false);
+    page.next();
     await fixture.whenStable();
     expect(page.review().map(r => r.right)).toEqual([true, false]);
 

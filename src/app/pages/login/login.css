@@ -68,7 +68,7 @@
 }
 .alert-error {
   background: rgba(255,75,75,0.12);
-  color: var(--danger);
+  color: var(--danger-text);
   border-color: rgba(255,75,75,0.3);
 }
 
@@ -79,7 +79,7 @@
   font-weight: 700;
   color: var(--text-muted);
 }
-.auth-footer a { color: var(--primary); }
+.auth-footer a { color: var(--primary-text); }
 
 .auth-back {
   position: absolute;
@@ -96,4 +96,4 @@
   text-decoration: none;
   transition: color 0.15s;
 }
-.auth-back:hover { color: var(--primary); }
+.auth-back:hover { color: var(--primary-text); }

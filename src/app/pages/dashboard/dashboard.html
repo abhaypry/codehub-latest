@@ -8,6 +8,7 @@
     <div class="top-stats">
       <span title="Streak"><img [src]="(user?.streak || 0) > 0 ? 'assets/icons/steak icon.svg' : 'assets/icons/grey steak.svg'" alt="Streak"> {{ user?.streak || 0 }}</span>
       <span title="XP"><img src="assets/icons/energy icon.svg" alt="XP"> {{ user?.xp || 0 }}</span>
+      <a routerLink="/shop" title="Gems"><img src="assets/icons/diamond icon.svg" alt="Gems"> {{ user?.gems || 0 }}</a>
       <span title="Hearts"><img src="assets/icons/heart icon.svg" alt="Hearts"> {{ trialSuccess ? '∞' : user?.hearts || 0 }}</span>
       <span title="Daily target"><img src="assets/icons/quests icon.svg" alt="Daily target"> {{ dailyXp }}/{{ dailyXpGoal }}</span>
     </div>
@@ -24,7 +25,7 @@
     } @else if (noCoursesEnrolled) {
       <div class="no-courses-state">
         <div class="no-courses-icon">
-          <img src="assets/icons/courses.svg" alt="Courses" class="no-courses-svg" />
+          <img src="assets/icons/books.svg" alt="Courses" class="no-courses-svg" />
         </div>
         <h2 class="no-courses-title">No courses enrolled yet!</h2>
         <p class="no-courses-sub">Pick the languages you want to learn and start your coding journey.</p>
@@ -182,7 +183,19 @@
             }
 
           </div>
+
+          <!-- A chest after every fifth lesson -->
+          @if (chestAfter.includes(i + 1)) {
+            <div class="path-row chest-row" [attr.data-pos]="node.pos">
+              <button class="chest" [class]="'chest chest-' + chestState(i + 1)" [disabled]="chestState(i + 1) !== 'ready' || openingChest > 0"
+                      (click)="openChest(i + 1)" [attr.aria-label]="chestState(i + 1) === 'ready' ? 'Open the chest' : chestState(i + 1) === 'opened' ? 'Chest already opened' : 'Locked chest'">
+                <img [src]="chestState(i + 1) === 'opened' ? 'assets/icons/chest-open.svg' : 'assets/icons/chest.svg'" alt="">
+                @if (chestState(i + 1) === 'ready') { <span class="chest-chip">OPEN</span> }
+              </button>
+            </div>
+          }
         }
+        @if (chestMessage) { <p class="chest-error" role="alert">{{ chestMessage }}</p> }
         @if (!lessonsLoading && pathNodes.length === 0) {
           <div class="path-empty">No lessons available.</div>
         }
@@ -250,6 +263,15 @@
         <span class="rp-val red">{{ trialSuccess ? '∞' : user?.hearts || 0 }}</span>
       </div>
     </div>
+
+    <!-- Gems -->
+    <a routerLink="/shop" class="gem-row">
+      <img src="assets/icons/diamond icon.svg" alt="">
+      <strong>{{ user?.gems || 0 }} gems</strong>
+      @if (boosted) { <span class="boost-chip">⚡ 2x XP</span> }
+      @if (user?.streak_freezes) { <span class="freeze-chip" title="Streak freezes"><img src="assets/icons/freeze.svg" alt="Streak freezes"> {{ user.streak_freezes }}</span> }
+      <span class="gem-link">SHOP</span>
+    </a>
 
     <!-- PRO card -->
     <div class="pro-card" [class.pro-card-active]="trialSuccess">
@@ -341,6 +363,35 @@
           </button>
           <button class="pro-modal-later" (click)="showProPopup = false">Maybe later</button>
         }
+      </div>
+    </div>
+  }
+
+  <!-- Chest reward -->
+  @if (chestGems) {
+    <app-confetti />
+    <div class="game-overlay" (click)="chestGems = 0">
+      <div class="game-modal" role="dialog" aria-modal="true" aria-label="Chest reward" (click)="$event.stopPropagation()">
+        <img class="modal-art chest-burst" src="assets/icons/chest-open.svg" alt="">
+        <h2>You found {{ chestGems }} gems!</h2>
+        <p>Spend them in the shop on hearts, streak freezes or double XP.</p>
+        <button class="btn-duo btn-duo-primary" (click)="chestGems = 0">Collect</button>
+      </div>
+    </div>
+  } @else if (showStreak) {
+    <!-- Daily streak -->
+    <div class="game-overlay" (click)="showStreak = false">
+      <div class="game-modal" role="dialog" aria-modal="true" aria-label="Your streak" (click)="$event.stopPropagation()">
+        <img class="modal-art flame" src="assets/icons/steak icon.svg" alt="">
+        <div class="streak-number pop-in">{{ user.streak }}</div>
+        <h2>day streak!</h2>
+        <div class="streak-week">
+          @for (d of streakDays; track $index) {
+            <div class="streak-day" [class.on]="d.on"><span>{{ d.name }}</span><i class="pop-in" [style.--i]="$index * 2 + 2">{{ d.on ? '✓' : '' }}</i></div>
+          }
+        </div>
+        <p>Come back every day to keep the flame alive.</p>
+        <button class="btn-duo btn-duo-primary" (click)="showStreak = false">Let's go</button>
       </div>
     </div>
   }

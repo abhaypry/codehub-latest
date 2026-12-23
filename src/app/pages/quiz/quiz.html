@@ -6,12 +6,7 @@
 
   <!-- No hearts -->
   } @else if (noHearts()) {
-    <div class="no-hearts-screen">
-      <div class="nh-icon">💔</div>
-      <h2>You're out of hearts!</h2>
-      <p>Your hearts refill tomorrow. Come back then!</p>
-      <a routerLink="/learn" class="btn-duo btn-duo-primary">Back to Dashboard</a>
-    </div>
+    <app-no-hearts (refilled)="resume()" />
 
   <!-- Error -->
   } @else if (error()) {
@@ -40,11 +35,8 @@
       <h2>{{ quizResult().passed ? 'Lesson Complete!' : 'Keep Practising!' }}</h2>
       <div class="result-score">{{ quizResult().correct }} / {{ quizResult().total }} correct</div>
       @if (quizResult().passed) {
-        @if (quizResult().xpEarned > 0) {
-          <div class="result-xp">+{{ quizResult().xpEarned }} XP ⚡</div>
-        } @else {
-          <div class="result-score">You already earned the XP for this lesson.</div>
-        }
+        <app-result-stats [xp]="quizResult().xpEarned" [gems]="quizResult().gems" [accuracy]="quizResult().score"
+                          [seconds]="seconds" [totalXp]="quizResult().totalXp" />
       } @else {
         <div class="result-fail">You need 70% to pass. A failed quiz costs one heart.</div>
       }
@@ -88,7 +80,9 @@
     <!-- Question (a new element each time, so it slides in) -->
     @for (n of [current]; track n) {
     <div class="question-area rise">
-      <p class="q-label">Question {{ current + 1 }} of {{ questions().length }}</p>
+      <p class="q-label">Question {{ current + 1 }} of {{ questions().length }}
+        @if (combo() >= 2) { @for (n of [combo()]; track n) { <span class="combo pop-in">🔥 {{ n }} in a row!</span> } }
+      </p>
       <h3 class="q-text">{{ question?.question }}</h3>
 
       <!-- Options -->
@@ -96,7 +90,9 @@
         @for (opt of question?.options; track opt; let i = $index) {
           <button
             class="option-btn"
-            [class.opt-selected]="selected === opt"
+            [class.opt-selected]="selected === opt && !verdict()"
+            [class.opt-correct]="verdict()?.correct_option === opt"
+            [class.opt-wrong]="verdict() && selected === opt && !verdict()!.right"
             [disabled]="answered"
             (click)="select(opt)">
             <span class="opt-letter">{{ 'ABCD'[i] }}</span>
@@ -109,13 +105,16 @@
 
     <!-- Feedback bar -->
     @if (answered) {
-      <div class="feedback-bar fb-neutral">
+      <div class="feedback-bar" role="status" [class.fb-neutral]="!verdict()" [class.fb-correct]="verdict()?.right" [class.fb-wrong]="verdict() && !verdict()!.right">
         <div class="fb-content">
-          <span class="fb-icon">✅</span>
-          <div class="fb-title">Answer recorded!</div>
+          <span class="fb-icon">{{ !verdict() ? '⏳' : verdict()!.right ? '✅' : '❌' }}</span>
+          <div class="fb-title">{{ !verdict() ? (checking() ? 'Checking…' : 'Answer saved') : verdict()!.right ? 'Correct!' : 'Not quite. The right answer is marked green.' }}</div>
         </div>
         <button
-          class="btn-duo btn-duo-primary"
+          class="btn-duo"
+          [class.btn-duo-primary]="!verdict() || verdict()!.right"
+          [class.btn-duo-danger]="verdict() && !verdict()!.right"
+          [disabled]="checking()"
           (click)="next()">
           {{ isLast ? 'Submit Quiz' : 'Continue' }}
         </button>

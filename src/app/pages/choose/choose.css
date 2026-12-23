@@ -296,7 +296,7 @@
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  color: var(--primary);
+  color: var(--primary-text);
   box-shadow: 0 0 14px rgba(4,232,141,0.7);
   animation: star-spin 1s ease-in-out infinite alternate;
 }

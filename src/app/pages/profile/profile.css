@@ -40,7 +40,7 @@
   background: rgba(255,75,75,0.12);
   border: 2px solid var(--danger);
   border-radius: 12px;
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 13px;
   font-weight: 700;
   padding: 12px 18px;
@@ -120,7 +120,7 @@
   border-radius: 50%;
   background: var(--bg);
   border: 2px solid var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,7 +164,7 @@
 .identity-edit-btn:hover {
   background: var(--primary-light);
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .p-username { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
 .p-join  { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; }
@@ -178,8 +178,8 @@
 }
 .p-social strong { color: var(--text); }
 .p-social-link { cursor: pointer; transition: color 0.15s; }
-.p-social-link:hover { color: var(--primary); }
-.p-social-link:hover strong { color: var(--primary); }
+.p-social-link:hover { color: var(--primary-text); }
+.p-social-link:hover strong { color: var(--primary-text); }
 .flag-row { display: flex; gap: 8px; align-items: center; }
 .flag-badge {
   font-size: 18px;
@@ -204,7 +204,7 @@
 .section-block { margin-bottom: 20px; }
 .section-title { font-size: 17px; font-weight: 900; margin-bottom: 12px; color: var(--text); }
 .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.see-all { font-size: 13px; font-weight: 800; color: var(--primary); text-transform: uppercase; cursor: pointer; letter-spacing: 0.5px; }
+.see-all { font-size: 13px; font-weight: 800; color: var(--primary-text); text-transform: uppercase; cursor: pointer; letter-spacing: 0.5px; }
 
 /* ── Stats grid ── */
 .stats-grid {
@@ -286,7 +286,7 @@
   cursor: pointer;
   transition: all 0.15s;
 }
-.logout-btn:hover { border-color: var(--danger); color: var(--danger); background: rgba(255,75,75,0.06); }
+.logout-btn:hover { border-color: var(--danger); color: var(--danger-text); background: rgba(255,75,75,0.06); }
 
 /* ── Right social panel ── */
 .follow-tabs {
@@ -308,7 +308,7 @@
   margin-bottom: -2px;
   transition: all 0.15s;
 }
-.ftab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.ftab.active { color: var(--primary-text); border-bottom-color: var(--primary); }
 
 .social-card {
   background: var(--bg2);
@@ -411,7 +411,7 @@
   cursor: pointer;
   transition: all 0.15s;
 }
-.modal-close:hover { border-color: var(--danger); color: var(--danger); }
+.modal-close:hover { border-color: var(--danger); color: var(--danger-text); }
 
 /* ── Gender tabs ── */
 .gender-tabs {
@@ -439,7 +439,7 @@
 .gtab.active {
   background: var(--primary-light);
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* ── Avatar grid ── */
@@ -518,7 +518,7 @@
   border-bottom: 4px solid var(--border);
   color: var(--text-muted);
 }
-.modal-actions .btn-duo-outline:hover { border-color: var(--primary); color: var(--primary); }
+.modal-actions .btn-duo-outline:hover { border-color: var(--primary); color: var(--primary-text); }
 
 /* ── Avatar Preview Popup ── */
 .preview-box {
@@ -742,7 +742,7 @@
   border-bottom-color: var(--border);
   color: var(--text-muted);
 }
-.follow-btn.following:hover { border-color: var(--danger); color: var(--danger); }
+.follow-btn.following:hover { border-color: var(--danger); color: var(--danger-text); }
 .follow-btn.disabled { opacity: 0.6; }
 .follow-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -830,7 +830,7 @@
   border-bottom: 4px solid var(--border);
   color: var(--text-muted);
 }
-.share-email:hover { border-color: var(--primary); color: var(--primary); }
+.share-email:hover { border-color: var(--primary); color: var(--primary-text); }
 .share-icon { font-size: 18px; }
 
 /* ── Edit Profile Modal ── */
@@ -923,7 +923,7 @@
 .edit-input-prefix {
   position: absolute;
   left: 14px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 800;
   font-size: 15px;
   pointer-events: none;
@@ -939,8 +939,8 @@
   pointer-events: none;
 }
 .uname-checking  { color: var(--text-muted); }
-.uname-available { color: var(--primary); }
-.uname-taken     { color: var(--danger); }
+.uname-available { color: var(--primary-text); }
+.uname-taken     { color: var(--danger-text); }
 
 .edit-hint {
   display: block;
@@ -954,7 +954,7 @@
   background: rgba(255,75,75,0.1);
   border: 2px solid var(--danger);
   border-radius: 10px;
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 12px;
   font-weight: 700;
   padding: 10px 14px;
@@ -985,7 +985,7 @@
   align-items: center;
   gap: 6px;
 }
-.sltab.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+.sltab.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-text); }
 .sltab-count {
   background: var(--border);
   border-radius: 20px;
@@ -1095,4 +1095,4 @@
   border-bottom: 4px solid var(--border);
   color: var(--text-muted);
 }
-.user-popup-actions .btn-duo-outline:hover { border-color: var(--danger); color: var(--danger); }
+.user-popup-actions .btn-duo-outline:hover { border-color: var(--danger); color: var(--danger-text); }

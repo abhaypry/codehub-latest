@@ -16,6 +16,16 @@
   --warning: #ffc800;
   --warning-dark: #e6b400;
   --hearts: #ff4b4b;
+  --gem: #1cb0f6;
+  /* Brand colors for text: each theme sets shades that stay readable on its background */
+  --primary-text: var(--primary);
+  --warning-text: var(--warning);
+  --danger-text: #ff6b6b;
+  --gem-text: #4cc3fa;
+  /* Lessons that are still locked */
+  --locked: #2d2d30;
+  --locked-dark: #1a1a1c;
+  --locked-text: #8a8a94;
   --radius: 16px;
 }
 
@@ -26,7 +36,14 @@ body.theme-light {
   --bg3:         #eaeaea;
   --border:      #d0d0d0;
   --text:        #1e1e1e;
-  --text-muted:  #6b7280;
+  --text-muted:  #5b6370;
+  --primary-text: #00784a;
+  --warning-text: #8a5d00;
+  --danger-text:  #c92a2a;
+  --gem-text:     #0b74a8;
+  --locked:       #cfcfd6;
+  --locked-dark:  #a9a9b3;
+  --locked-text:  #6a6a74;
 }
 
 /* ── Midnight (AMOLED) theme ── */
@@ -100,7 +117,7 @@ input, textarea { font-family: inherit; }
 
 .btn-duo-outline {
   background: transparent;
-  color: var(--primary);
+  color: var(--primary-text);
   box-shadow: 0 4px 0 var(--border);
   border: 2px solid var(--primary);
 }
@@ -130,7 +147,7 @@ input, textarea { font-family: inherit; }
 }
 .btn-primary { background: var(--primary); color: #0a1a14; }
 .btn-primary:hover { background: var(--primary-dark); }
-.btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+.btn-outline { background: transparent; color: var(--primary-text); border: 2px solid var(--primary); }
 .btn-outline:hover { background: var(--primary-light); }
 .btn-sm { padding: 8px 16px; font-size: 13px; border-radius: 10px; }
 
@@ -152,8 +169,8 @@ input, textarea { font-family: inherit; }
   font-size: 12px;
   font-weight: 700;
 }
-.badge-xp  { background: rgba(4,232,141,0.15); color: var(--primary); }
-.badge-streak { background: rgba(255,200,0,0.15); color: var(--warning); }
+.badge-xp  { background: rgba(4,232,141,0.15); color: var(--primary-text); }
+.badge-streak { background: rgba(255,200,0,0.15); color: var(--warning-text); }
 
 /* ── Page wrapper ── */
 .page { max-width: 860px; margin: 0 auto; padding: 32px 24px 100px; }
@@ -326,11 +343,46 @@ input, textarea { font-family: inherit; }
 .hero-photo { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards, photo-pan 16s ease-in-out infinite alternate; }
 .progress > div { transform-origin: left; animation: grow-x 0.8s ease-out 0.25s backwards; }
 
-/* Fade between pages */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+/* ── Changing pages (data-move is set by page-transition.ts) ── */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+::view-transition-group(sidebar) { animation-duration: 0.2s; z-index: 1; }
+@keyframes page-out-left  { to   { opacity: 0; transform: translateX(-36px); } }
+@keyframes page-in-right  { from { opacity: 0; transform: translateX(36px); } }
+@keyframes page-out-right { to   { opacity: 0; transform: translateX(36px); } }
+@keyframes page-in-left   { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes page-shrink    { to   { opacity: 0; transform: scale(0.94); } }
+@keyframes page-grow      { from { opacity: 0; transform: scale(0.94); } }
+@keyframes page-up        { from { transform: translateY(100%); } }
+@keyframes page-down      { to   { transform: translateY(100%); } }
+[data-move=next]::view-transition-old(root) { animation: page-out-left 0.16s ease-in both; }
+[data-move=next]::view-transition-new(root) { animation: page-in-right 0.26s ease-out both; }
+[data-move=back]::view-transition-old(root) { animation: page-out-right 0.16s ease-in both; }
+[data-move=back]::view-transition-new(root) { animation: page-in-left 0.26s ease-out both; }
+[data-move=enter]::view-transition-old(root) { animation: page-shrink 0.4s ease both; }
+[data-move=enter]::view-transition-new(root) { animation: page-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-move=leave]::view-transition-old(root) { animation: page-down 0.34s cubic-bezier(0.55, 0, 0.8, 0.3) both; z-index: 1; }
+[data-move=leave]::view-transition-new(root) { animation: page-grow 0.4s ease both; }
+
+/* ── Game pieces shared by several pages ── */
+.hero-green { background: linear-gradient(120deg, #02754a, #02a864); border-bottom-color: #01583a; }
+.combo { display: inline-block; padding: 5px 14px; border-radius: 20px; background: var(--warning); color: #1a1200; font-size: 14px; font-weight: 900; text-transform: none; letter-spacing: 0; }
+.answer-bar { position: fixed; inset: auto 0 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 18px max(24px, calc(50vw - 336px)); border-top: 3px solid; animation: slideUp 0.25s ease; font-size: 17px; }
+.answer-bar.is-right { background: color-mix(in srgb, var(--primary) 16%, var(--bg)); border-color: var(--primary); color: var(--primary-text); }
+.answer-bar.is-wrong { background: color-mix(in srgb, var(--danger) 16%, var(--bg)); border-color: var(--danger); color: var(--danger-text); }
+.btn-duo:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.game-overlay { position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,0.7); animation: overlay-in 0.2s ease; }
+.game-modal { width: 100%; max-width: 400px; padding: 32px 28px 28px; text-align: center; background: var(--bg2); border: 2px solid var(--border); border-bottom-width: 6px; border-radius: 26px; animation: pop-in 0.35s ease-out; }
+.game-modal h2 { font-size: 25px; font-weight: 900; }
+.game-modal p { margin: 10px 0 22px; color: var(--text-muted); font-size: 15px; font-weight: 700; line-height: 1.5; }
+.game-modal .btn-duo { width: 100%; }
+.modal-art { width: 120px; height: 120px; object-fit: contain; margin-bottom: 8px; }
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes float-up { 20% { opacity: 1; } to { opacity: 0; transform: translateY(-60px); } }
+.float-up { position: absolute; top: 0; color: var(--primary-text); font-size: 20px; font-weight: 900; white-space: nowrap; opacity: 0; pointer-events: none; animation: float-up 1.3s ease-out forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after, ::view-transition-old(root), ::view-transition-new(root) {
+  *, *::before, *::after, ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(sidebar) {
     animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important; scroll-behavior: auto !important;
   }

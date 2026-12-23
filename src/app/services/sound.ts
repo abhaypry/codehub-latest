@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
 type Tone = { f: number; at: number; len: number; type?: OscillatorType; vol?: number };
-export type SoundName = 'tap' | 'correct' | 'wrong' | 'complete' | 'fail' | 'coin';
+export type SoundName = 'tap' | 'correct' | 'wrong' | 'complete' | 'fail' | 'coin' | 'combo' | 'chest';
 
 // Notes of each effect: frequency (Hz), start and length (seconds)
 const SOUNDS: Record<SoundName, Tone[]> = {
@@ -10,7 +10,9 @@ const SOUNDS: Record<SoundName, Tone[]> = {
   wrong:    [{ f: 220, at: 0, len: 0.16, type: 'triangle' }, { f: 165, at: 0.14, len: 0.26, type: 'triangle' }],
   complete: [{ f: 523, at: 0, len: 0.14 }, { f: 659, at: 0.13, len: 0.14 }, { f: 784, at: 0.26, len: 0.14 }, { f: 1047, at: 0.39, len: 0.45 }],
   fail:     [{ f: 392, at: 0, len: 0.2, type: 'triangle' }, { f: 330, at: 0.19, len: 0.2, type: 'triangle' }, { f: 262, at: 0.38, len: 0.4, type: 'triangle' }],
-  coin:     [{ f: 988, at: 0, len: 0.09 }, { f: 1319, at: 0.08, len: 0.3 }]
+  coin:     [{ f: 988, at: 0, len: 0.09 }, { f: 1319, at: 0.08, len: 0.3 }],
+  combo:    [{ f: 784, at: 0, len: 0.09 }, { f: 988, at: 0.08, len: 0.09 }, { f: 1319, at: 0.16, len: 0.24 }],
+  chest:    [{ f: 392, at: 0, len: 0.1 }, { f: 523, at: 0.1, len: 0.1 }, { f: 659, at: 0.2, len: 0.1 }, { f: 1047, at: 0.32, len: 0.14 }, { f: 1568, at: 0.44, len: 0.45 }]
 };
 
 /**

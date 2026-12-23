@@ -4,6 +4,8 @@ import { RouterLink, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Api } from '../../services/api';
 import { Sidebar } from '../../shared/sidebar/sidebar';
+import { Sound } from '../../services/sound';
+import { Confetti } from '../../shared/confetti/confetti';
 import { getCourseIconUrl } from '../../utils/course-icons';
 import { courseBanner } from '../../utils/course-photos';
 
@@ -17,7 +19,7 @@ import { courseBanner } from '../../utils/course-photos';
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, UpperCasePipe, RouterLink, Sidebar],
+  imports: [CommonModule, UpperCasePipe, RouterLink, Sidebar, Confetti],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -35,7 +37,7 @@ export class Dashboard implements OnInit {
   private userPickedCourse = false; // User manually selected a course tab
   private preferredCourseId: number | null = null; // Course user came from (from courses page)
 
-  constructor(private auth: Auth, private api: Api, private router: Router, private cdr: ChangeDetectorRef) {}
+  constructor(private auth: Auth, private api: Api, private router: Router, private cdr: ChangeDetectorRef, private sound: Sound) {}
 
   // Courses + lessons
   courses: any[] = []; // User's enrolled courses
@@ -50,6 +52,13 @@ export class Dashboard implements OnInit {
   trialSuccess = false; // Trial activated
   trialError = ''; // Trial could not be started
   trialEndsAt = ''; // When trial expires (date string)
+
+  // Chests on the path, after these lessons
+  readonly chestAfter = [5, 10];
+  openingChest = 0; // Chest being opened
+  chestGems = 0; // Gems found → show the reward
+  chestMessage = '';
+  showStreak = false; // Streak screen, once a day
 
   // Alternating positions for lesson nodes in winding path (Duolingo style)
   private positions = ['center', 'right', 'center', 'left', 'center', 'right', 'center', 'left'];
@@ -107,6 +116,7 @@ export class Dashboard implements OnInit {
         this.user = { ...this.user, ...res.user };
         this.auth.setUser(this.user);
         this.showTrial();
+        this.celebrateStreak();
         this.cdr.detectChanges();
       },
       error: () => {}
@@ -307,6 +317,54 @@ export class Dashboard implements OnInit {
   // Progress to reach rank on leaderboard (complete 10 lessons = rank up)
   get leaderboardProgress()  { return Math.min((this.lessonsCompleted / 10) * 100, 100); }
   get leaderboardNeeded()    { return Math.max(10 - this.lessonsCompleted, 0); }
+
+  // ====== CHESTS ======
+  chestState(after: number): 'locked' | 'ready' | 'opened' {
+    if (this.user?.chests?.includes(`${this.selectedCourse?.id}-${after}`)) return 'opened';
+    return this.pathNodes.slice(0, after).every(n => n.state === 'done') ? 'ready' : 'locked';
+  }
+
+  openChest(after: number) {
+    if (this.openingChest || this.chestState(after) !== 'ready') return;
+    const courseId = this.selectedCourse.id;
+    this.openingChest = after;
+    this.chestMessage = '';
+    this.api.openChest(courseId, after).subscribe({
+      next: (res: any) => {
+        this.openingChest = 0;
+        if (res.success) {
+          this.user = { ...this.user, ...res.wallet, chests: [...(this.user.chests || []), `${courseId}-${after}`] };
+          this.auth.setUser(this.user);
+          this.chestGems = res.gems_earned;
+          this.sound.play('chest');
+        } else {
+          this.chestMessage = res.message || 'Could not open the chest.';
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => { this.openingChest = 0; this.chestMessage = 'Cannot reach the server. Please try again.'; this.cdr.detectChanges(); }
+    });
+  }
+
+  // ====== STREAK ======
+  // The first visit of a day shows the streak. The server's day starts at midnight UTC
+  private celebrateStreak() {
+    const key = 'streak_seen_' + this.user?.id, today = new Date().toISOString().slice(0, 10);
+    if (!(this.user?.streak > 0) || this.auth.getCache(key) === today) return;
+    this.auth.setCache(key, today);
+    this.showStreak = true;
+  }
+
+  /** The last 7 days, today last, with the days of the current streak filled */
+  get streakDays(): { name: string; on: boolean }[] {
+    const today = new Date();
+    return Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(today.getTime() - (6 - i) * 86_400_000);
+      return { name: 'SMTWTFS'[day.getUTCDay()], on: 6 - i < this.user.streak };
+    });
+  }
+
+  get boosted(): boolean { return !!this.user?.xp_boost_until && new Date(this.user.xp_boost_until) > new Date(); }
 
   // Every lesson of this course is done
   get courseComplete() { return this.pathNodes.length > 0 && this.lessonsCompleted === this.pathNodes.length; }

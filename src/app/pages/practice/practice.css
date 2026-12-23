@@ -1,0 +1,59 @@
+.hub { max-width: 940px; }
+.page-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+.mascot { flex-shrink: 0; animation: bob 2.6s ease-in-out infinite; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chips span { background: var(--bg2); color: var(--text); font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 10px; }
+
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.game { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 26px 20px 24px; background: var(--bg2); color: var(--text); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: 20px; transition: transform 0.15s, border-color 0.15s; }
+.game:hover { transform: translateY(-4px); border-color: var(--primary); }
+.game:active { transform: translateY(2px); }
+.game img { width: 64px; height: 64px; object-fit: contain; }
+.game:hover img { animation: pop 0.4s ease; }
+.game-title { font-size: 19px; font-weight: 900; }
+.game-desc { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--text-muted); }
+.game-tag { font-size: 12px; font-weight: 900; color: var(--warning-text); background: color-mix(in srgb, var(--warning) 16%, transparent); padding: 4px 12px; border-radius: 20px; }
+.game .btn-duo { width: 100%; }
+.note { margin-top: 18px; color: var(--text-muted); font-weight: 700; text-align: center; }
+
+.play { max-width: 720px; min-height: 100vh; margin: 0 auto; padding: 20px 24px 130px; }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding-bottom: 40px; }
+.center h1 { font-size: 30px; font-weight: 900; }
+.center p { color: var(--text-muted); font-weight: 700; line-height: 1.5; max-width: 420px; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+
+.bar { display: flex; align-items: center; gap: 14px; }
+.bar .progress { flex: 1; height: 14px; }
+.bar .progress > div { transition: width 0.25s linear; }
+.progress.low > div { background: var(--danger); }
+.close { width: 40px; height: 40px; border-radius: 12px; background: var(--bg3); color: var(--text-muted); font-weight: 900; }
+.close:hover { background: var(--danger); color: #fff; }
+.clock { min-width: 44px; text-align: right; font-size: 20px; font-weight: 900; }
+.clock.low { color: var(--danger-text); animation: pop 1s ease infinite; }
+.combo-slot { height: 44px; margin: 14px 0 4px; display: grid; place-items: center; }
+.points { color: var(--text-muted); font-weight: 800; }
+
+.ask { font-size: 23px; font-weight: 900; line-height: 1.4; margin-bottom: 26px; overflow-wrap: anywhere; }
+.options { display: grid; gap: 12px; }
+.tile { min-height: 58px; padding: 14px 16px; background: var(--bg2); color: var(--text); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: 14px; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; transition: transform 0.1s, background 0.15s, border-color 0.15s, opacity 0.3s; }
+.tile:hover:not(:disabled) { border-color: var(--primary); }
+.tile:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+.option { display: flex; align-items: center; gap: 14px; text-align: left; }
+.option:disabled { cursor: default; }
+kbd { flex-shrink: 0; width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid var(--border); border-radius: 8px; color: var(--text-muted); font: 800 13px inherit; font-family: inherit; }
+.on { border-color: var(--primary); background: var(--primary-light); }
+.good { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); animation: pop 0.3s ease; }
+.bad { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg2)); color: var(--danger-text); animation: shake 0.4s ease; }
+
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.col { display: grid; gap: 12px; align-content: start; }
+.mono { font-family: 'Courier New', monospace; font-weight: 700; }
+.gone { opacity: 0; transform: scale(0.85); pointer-events: none; }
+
+@media (max-width: 560px) {
+  .mascot { display: none; }
+  .play { padding-inline: 16px; }
+  .ask { font-size: 20px; }
+  .match { gap: 10px; }
+  .match .tile { padding: 10px 8px; font-size: 13px; }
+}
